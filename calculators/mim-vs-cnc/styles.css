@@ -253,6 +253,14 @@ body {
   align-items: start;
 }
 
+.calc-grid > *,
+.results-col,
+.results-content,
+.results-col .card {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -511,6 +519,8 @@ body {
 /* Breakdown Table */
 .table-wrap {
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .breakdown-table {
@@ -742,7 +752,7 @@ body {
 /* Responsive */
 @media (max-width: 960px) {
   .calc-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .results-col {
     position: static;
