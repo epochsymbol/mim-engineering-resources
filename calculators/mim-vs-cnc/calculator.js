@@ -138,10 +138,10 @@
 
   // Validation schema: [min, max, integerOnly, label]
   var FIELD_RULES = {
-    annualVolume:             { min: 100,  max: 10000000, integer: true,  label: "Annual Volume (pcs/yr)" },
+    annualVolume: { min: 1,  max: 10000000, integer: true,  label: "Annual Volume (pcs/yr)" },
     programYears:             { min: 1,    max: 10,       integer: false, label: "Program Life (years)" },
     partWeightG:              { min: 0.2,  max: 500,      integer: false, label: "Finished Part Weight (g)" },
-    mimToolingCost:           { min: 1000, max: 500000,   integer: false, label: "MIM Mold Tooling Cost ($)" },
+    mimToolingCost: { min: 0, max: 500000,   integer: false, label: "MIM Mold Tooling Cost ($)" },
     mimFeedstockPricePerKg:   { min: 5,    max: 500,      integer: false, label: "MIM Feedstock Cost ($/kg)" },
     mimConversionCostPerPart: { min: 0.05, max: 200,      integer: false, label: "MIM Conversion Cost ($/pc)" },
     mimYieldPct:              { min: 50,   max: 100,      integer: false, label: "MIM Process Yield (%)" },
@@ -229,67 +229,139 @@
     var mimAnnualizedCost = mimTotalProgramCost / inp.programYears;
 
     // --- CNC Cost Breakdown ---
+    // Timing assumption:
+    //   - Upfront at t = 0: MIM pays mold tooling (mimToolingCost); CNC pays fixture/CAM NRE (cncNreFixtureCost).
+    //   - Recurring each production year: CNC batch setups (cncSetupCostPerBatch * cncBatchesPerYear) occur during
+    //     production as batches are run, evenly accrued across annualVolume parts (never prepaid at t = 0).
     var cncMaterialPerPart = weightKg * inp.cncBuyToFlyRatio * inp.cncRawStockPricePerKg;
     var cncMachiningPerPart = (inp.cncCycleTimeMin / 60) * inp.cncMachineRatePerHr;
     var cncSecondaryPerPart = inp.cncSecondaryOpsPerPart;
     var cncVariablePerPart = cncMaterialPerPart + cncMachiningPerPart + cncSecondaryPerPart;
-    var cncSetupTotal = inp.cncSetupCostPerBatch * inp.cncBatchesPerYear * inp.programYears;
-    var cncFixedTotal = inp.cncNreFixtureCost + cncSetupTotal;
+    var cncAnnualSetup = inp.cncSetupCostPerBatch * inp.cncBatchesPerYear;
+    var cncSetupPerPart = cncAnnualSetup / inp.annualVolume;
+    var cncRecurringPerPart = cncVariablePerPart + cncSetupPerPart;
+    var cncSetupTotal = cncAnnualSetup * inp.programYears;
+    var cncFixedTotal = inp.cncNreFixtureCost + cncSetupTotal; // Total program non-variable (NRE + all program setups)
     var cncAmortizedFixedPerPart = cncFixedTotal / totalVolume;
-    var cncUnitCost = cncVariablePerPart + cncAmortizedFixedPerPart;
-    var cncTotalProgramCost = cncFixedTotal + cncVariablePerPart * totalVolume;
+    var cncUnitCost = cncVariablePerPart + cncAmortizedFixedPerPart; // equals (cncNreFixtureCost / totalVolume) + cncRecurringPerPart
+    var cncTotalProgramCost = inp.cncNreFixtureCost + cncSetupTotal + cncVariablePerPart * totalVolume;
     var cncAnnualizedCost = cncTotalProgramCost / inp.programYears;
 
-    // --- Break-Even Volume ---
-    // Solve: mimFixedTotal + mimVariablePerPart * V = cncFixedTotal + cncVariablePerPart * V
-    // => V = (mimFixedTotal - cncFixedTotal) / (cncVariablePerPart - mimVariablePerPart)
-    var fixedDelta = mimFixedTotal - cncFixedTotal;
-    var varDelta = cncVariablePerPart - mimVariablePerPart; // positive means MIM has lower variable cost
+    // --- Independent Financial Metrics ---
+    // Metric 1: Total Program Cost -> mimTotalProgramCost, cncTotalProgramCost
+    // Metric 2: All-In Unit Cost   -> mimUnitCost, cncUnitCost
+    // Metric 3: Full-Lifecycle Break-Even Volume (using ONLY t=0 net upfront capex vs recurring unit delta)
+    var netUpfrontCapex = inp.mimToolingCost - inp.cncNreFixtureCost; // t=0 capital delta ONLY (never future setups!)
+    var recurringUnitDelta = cncRecurringPerPart - mimVariablePerPart; // positive means MIM has lower recurring cost/pc
 
     var breakEvenStatus;
     var breakEvenTotalVolume = null;
     var breakEvenAnnualVolume = null;
-    var paybackYears = null;
 
-    if (Math.abs(varDelta) < 1e-9) {
-      // Parallel lines
-      if (fixedDelta < -0.01) {
+    if (Math.abs(recurringUnitDelta) < 1e-9) {
+      if (netUpfrontCapex < -0.01) {
         breakEvenStatus = "mim_always";
         breakEvenTotalVolume = 0;
         breakEvenAnnualVolume = 0;
-      } else if (fixedDelta > 0.01) {
+      } else if (netUpfrontCapex > 0.01) {
         breakEvenStatus = "cnc_always";
       } else {
         breakEvenStatus = "tie_always";
         breakEvenTotalVolume = 0;
         breakEvenAnnualVolume = 0;
       }
-    } else if (varDelta > 0) {
-      // MIM has lower variable cost per part
-      if (fixedDelta <= 0) {
+    } else if (recurringUnitDelta > 0) {
+      if (netUpfrontCapex <= 0) {
         breakEvenStatus = "mim_always";
         breakEvenTotalVolume = 0;
         breakEvenAnnualVolume = 0;
-        paybackYears = 0;
       } else {
         breakEvenStatus = "mim_above_breakeven";
-        breakEvenTotalVolume = Math.ceil(fixedDelta / varDelta);
+        breakEvenTotalVolume = Math.ceil(netUpfrontCapex / recurringUnitDelta);
         breakEvenAnnualVolume = breakEvenTotalVolume / inp.programYears;
-        paybackYears = breakEvenTotalVolume / inp.annualVolume;
       }
     } else {
-      // CNC has lower variable cost per part (varDelta < 0)
-      if (fixedDelta >= 0) {
+      // CNC has lower recurring unit cost (recurringUnitDelta < 0)
+      if (netUpfrontCapex >= 0) {
         breakEvenStatus = "cnc_always";
       } else {
         breakEvenStatus = "cnc_above_breakeven";
-        breakEvenTotalVolume = Math.ceil(fixedDelta / varDelta);
+        breakEvenTotalVolume = Math.ceil(netUpfrontCapex / recurringUnitDelta);
         breakEvenAnnualVolume = breakEvenTotalVolume / inp.programYears;
       }
     }
 
-    // --- Recommendation & Savings ---
-    var diff = cncTotalProgramCost - mimTotalProgramCost; // >0 means MIM saves money
+    // Metric 5: Annual Recurring Operating Cost & Annual Cost Savings (steady-state, excluding t=0 capex)
+    var mimAnnualOperatingCost = mimVariablePerPart * inp.annualVolume;
+    var cncAnnualOperatingCost = cncVariablePerPart * inp.annualVolume + cncAnnualSetup;
+    var annualSavings = cncAnnualOperatingCost - mimAnnualOperatingCost; // >0 means MIM saves money per year
+
+    // Metric 4: Time-Based Tooling Payback Period (BASED ON ACTUAL OCCURRENCE TIMING)
+    // Invariant to programYears! Only depends on t=0 netUpfrontCapex and recurring annualSavings.
+    var paybackYears = null;
+    var paybackMonths = null;
+    var paybackWithinProgram = false;
+    var paybackStatus = "no_payback";
+
+    if (netUpfrontCapex > 0.01) {
+      if (annualSavings > 1e-9) {
+        paybackYears = netUpfrontCapex / annualSavings;
+        paybackMonths = paybackYears * 12;
+        paybackWithinProgram = paybackYears <= inp.programYears;
+        paybackStatus = paybackWithinProgram ? "within_program" : "exceeds_program";
+      } else {
+        paybackYears = null;
+        paybackMonths = null;
+        paybackWithinProgram = false;
+        paybackStatus = "no_payback";
+      }
+    } else {
+      // MIM has zero or lower upfront tooling cost than CNC fixture NRE
+      if (annualSavings >= -1e-9) {
+        paybackYears = 0;
+        paybackMonths = 0;
+        paybackWithinProgram = true;
+        paybackStatus = "immediate";
+      } else {
+        paybackYears = null;
+        paybackMonths = null;
+        paybackWithinProgram = false;
+        paybackStatus = "no_payback";
+      }
+    }
+
+    // Metric 6: Cumulative Cash Flow Schedule (Year 0 .. Year N, MIM vs CNC)
+    // Positive cumulativeNetCashFlow = cumulative net savings achieved by choosing MIM over CNC.
+    var cashFlowSchedule = [];
+    var cumMim = inp.mimToolingCost;
+    var cumCnc = inp.cncNreFixtureCost;
+    cashFlowSchedule.push({
+      year: 0,
+      label: "Year 0 (t=0 Upfront)",
+      mimCashOut: inp.mimToolingCost,
+      cncCashOut: inp.cncNreFixtureCost,
+      netSavings: inp.cncNreFixtureCost - inp.mimToolingCost,
+      cumulativeMimCost: cumMim,
+      cumulativeCncCost: cumCnc,
+      cumulativeNetCashFlow: cumCnc - cumMim
+    });
+    for (var yr = 1; yr <= inp.programYears; yr++) {
+      cumMim += mimAnnualOperatingCost;
+      cumCnc += cncAnnualOperatingCost;
+      cashFlowSchedule.push({
+        year: yr,
+        label: "Year " + yr,
+        mimCashOut: mimAnnualOperatingCost,
+        cncCashOut: cncAnnualOperatingCost,
+        netSavings: annualSavings,
+        cumulativeMimCost: cumMim,
+        cumulativeCncCost: cumCnc,
+        cumulativeNetCashFlow: cumCnc - cumMim
+      });
+    }
+
+    // --- Recommendation & Total Program Savings ---
+    var diff = cncTotalProgramCost - mimTotalProgramCost; // >0 means MIM saves money over full program
     var recommendedProcess = "TIE";
     if (diff > 0.01) {
       recommendedProcess = "MIM";
@@ -310,16 +382,21 @@
         text: "Part weight exceeds 100 g (" + inp.partWeightG + " g). MIM feedstock and debinding costs typically rise sharply above 50–100 g; consider evaluating Powder Metallurgy (PM), investment casting, or CNC."
       });
     }
+    if (paybackStatus === "exceeds_program" && paybackYears !== null) {
+      advisories.push({
+        level: "warn",
+        text: "MIM tooling payback (~" + paybackYears.toFixed(2) + " yrs) exceeds the " + inp.programYears + "-year program life. Cumulative cash flow stays negative over the selected program horizon."
+      });
+    } else if (paybackStatus === "within_program" && paybackYears !== null && paybackYears > inp.programYears * 0.75 && recommendedProcess === "MIM") {
+      advisories.push({
+        level: "info",
+        text: "MIM tooling payback occurs late in the program (~" + paybackYears.toFixed(2) + " yrs out of " + inp.programYears + " yrs). Confirm demand stability before committing to hard mold tooling."
+      });
+    }
     if (savingsPct < 10 && recommendedProcess !== "TIE") {
       advisories.push({
         level: "info",
         text: "Estimated total program cost difference is within 10% (" + savingsPct.toFixed(1) + "%). Tolerance requirements, secondary machining, and cash-flow timing can shift the optimal process—verify with a drawing-based DFM review."
-      });
-    }
-    if (breakEvenStatus === "mim_above_breakeven" && paybackYears !== null && paybackYears > inp.programYears * 0.75 && recommendedProcess === "MIM") {
-      advisories.push({
-        level: "info",
-        text: "MIM tooling payback occurs late in the program (~" + paybackYears.toFixed(1) + " yrs out of " + inp.programYears + " yrs). Confirm demand stability before committing to hard mold tooling."
       });
     }
     if (inp.complexityId === "high" && recommendedProcess === "CNC") {
@@ -329,14 +406,14 @@
       });
     }
 
-    // --- Chart Curve Series ---
+    // --- Chart Curve Series (time-consistent: t=0 NRE + recurring per-part cost) ---
     var chartSeries = buildCurveSeries(inp, {
       totalVolume: totalVolume,
       breakEvenTotalVolume: breakEvenTotalVolume,
-      mimFixedTotal: mimFixedTotal,
-      mimVariablePerPart: mimVariablePerPart,
-      cncFixedTotal: cncFixedTotal,
-      cncVariablePerPart: cncVariablePerPart
+      mimUpfront: inp.mimToolingCost,
+      mimRecurringPerPart: mimVariablePerPart,
+      cncUpfront: inp.cncNreFixtureCost,
+      cncRecurringPerPart: cncRecurringPerPart
     });
 
     return {
@@ -350,9 +427,11 @@
           conversionPerPart: mimConversionPerPart,
           secondaryPerPart: mimSecondaryPerPart,
           variablePerPart: mimVariablePerPart,
+          upfrontCapex: inp.mimToolingCost,
           fixedTotal: mimFixedTotal,
           amortizedToolingPerPart: mimAmortizedToolingPerPart,
           unitCost: mimUnitCost,
+          annualOperatingCost: mimAnnualOperatingCost,
           totalProgramCost: mimTotalProgramCost,
           annualizedCost: mimAnnualizedCost
         },
@@ -361,24 +440,37 @@
           machiningPerPart: cncMachiningPerPart,
           secondaryPerPart: cncSecondaryPerPart,
           variablePerPart: cncVariablePerPart,
+          annualSetup: cncAnnualSetup,
+          setupPerPart: cncSetupPerPart,
+          recurringPerPart: cncRecurringPerPart,
           setupTotal: cncSetupTotal,
           nreTotal: inp.cncNreFixtureCost,
+          upfrontCapex: inp.cncNreFixtureCost,
           fixedTotal: cncFixedTotal,
           amortizedFixedPerPart: cncAmortizedFixedPerPart,
           unitCost: cncUnitCost,
+          annualOperatingCost: cncAnnualOperatingCost,
           totalProgramCost: cncTotalProgramCost,
           annualizedCost: cncAnnualizedCost
         },
         comparison: {
           recommendedProcess: recommendedProcess,
           totalSavings: totalSavings,
+          netProgramSavingsMimVsCnc: diff,
           unitSavings: unitSavings,
           savingsPct: savingsPct,
+          netUpfrontCapex: netUpfrontCapex,
+          recurringUnitDelta: recurringUnitDelta,
+          annualSavings: annualSavings,
           breakEvenStatus: breakEvenStatus,
           breakEvenTotalVolume: breakEvenTotalVolume,
           breakEvenAnnualVolume: breakEvenAnnualVolume,
-          paybackYears: paybackYears
+          paybackYears: paybackYears,
+          paybackMonths: paybackMonths,
+          paybackWithinProgram: paybackWithinProgram,
+          paybackStatus: paybackStatus
         },
+        cashFlowSchedule: cashFlowSchedule,
         advisories: advisories,
         chartSeries: chartSeries
       }
@@ -386,22 +478,24 @@
   }
 
   function buildCurveSeries(inp, m) {
-    // Choose a clean X range that encompasses both current program volume and break-even (when reasonable)
-    var maxVol = Math.max(m.totalVolume * 1.35, 5000);
-    if (m.breakEvenTotalVolume && m.breakEvenTotalVolume > 0 && m.breakEvenTotalVolume <= m.totalVolume * 4) {
+    var maxVol = Math.max(m.totalVolume * 1.35, Math.min(5000, Math.max(m.totalVolume * 2, 100)));
+    if (m.breakEvenTotalVolume && m.breakEvenTotalVolume > 0 && m.breakEvenTotalVolume <= Math.max(m.totalVolume * 4, 10000)) {
       maxVol = Math.max(maxVol, Math.round(m.breakEvenTotalVolume * 1.4));
     }
-    var minVol = Math.max(100, Math.round(maxVol * 0.025));
-    if (m.breakEvenTotalVolume && m.breakEvenTotalVolume > 0) {
-      minVol = Math.max(100, Math.min(minVol, Math.round(m.breakEvenTotalVolume * 0.5)));
+    var minVol = Math.max(1, Math.min(100, Math.round(m.totalVolume * 0.1)));
+    if (maxVol > 4000) {
+      minVol = Math.max(100, Math.round(maxVol * 0.025));
     }
-    if (minVol >= maxVol) minVol = Math.max(100, Math.round(maxVol * 0.1));
+    if (m.breakEvenTotalVolume && m.breakEvenTotalVolume > 0) {
+      minVol = Math.max(1, Math.min(minVol, Math.round(m.breakEvenTotalVolume * 0.5)));
+    }
+    if (minVol >= maxVol) minVol = Math.max(1, Math.floor(maxVol * 0.1));
 
     var steps = 48;
     var volSet = {};
     var vols = [];
     for (var i = 0; i <= steps; i++) {
-      var v = Math.round(minVol + ((maxVol - minVol) * i) / steps);
+      var v = Math.max(1, Math.round(minVol + ((maxVol - minVol) * i) / steps));
       if (!volSet[v]) { volSet[v] = true; vols.push(v); }
     }
     if (m.totalVolume >= minVol && m.totalVolume <= maxVol && !volSet[m.totalVolume]) {
@@ -417,8 +511,8 @@
     var points = [];
     for (var j = 0; j < vols.length; j++) {
       var vol = vols[j];
-      var mimTotal = m.mimFixedTotal + m.mimVariablePerPart * vol;
-      var cncTotal = m.cncFixedTotal + m.cncVariablePerPart * vol;
+      var mimTotal = m.mimUpfront + m.mimRecurringPerPart * vol;
+      var cncTotal = m.cncUpfront + m.cncRecurringPerPart * vol;
       points.push({
         volume: vol,
         mimUnit: mimTotal / vol,
@@ -457,48 +551,155 @@
     return String(Math.round(val));
   }
 
+  function fmtSignedCurrency(val, decimals) {
+    var d = typeof decimals === "number" ? decimals : 0;
+    var prefix = val > 0 ? "+" : (val < 0 ? "-" : "");
+    return prefix + fmtCurrency(Math.abs(val), d);
+  }
+
+  function formatPaybackText(comp, programYears) {
+    if (comp.paybackStatus === "immediate") return "Immediate (Year 0 — MIM upfront tooling <= CNC fixture NRE)";
+    if (comp.paybackYears === null) return "No Payback (MIM does not recover upfront tooling at these inputs)";
+    var base = comp.paybackYears.toFixed(2) + " yrs (~" + comp.paybackMonths.toFixed(1) + " mos)";
+    return comp.paybackWithinProgram
+      ? base + " — within " + programYears + "-yr program"
+      : base + " — exceeds " + programYears + "-yr program";
+  }
+
   function buildRfqSummaryText(res) {
     var inp = res.inputs;
     var mat = MATERIALS[inp.materialId] ? MATERIALS[inp.materialId].name : inp.materialId;
+    var comp = res.comparison;
     var beText = "N/A";
-    if (res.comparison.breakEvenStatus === "mim_above_breakeven") {
-      beText = fmtInt(res.comparison.breakEvenTotalVolume) + " pcs cumulative (~" + fmtInt(res.comparison.breakEvenAnnualVolume) + " pcs/yr)";
-    } else if (res.comparison.breakEvenStatus === "mim_always") {
+    if (comp.breakEvenStatus === "mim_above_breakeven") {
+      beText = fmtInt(comp.breakEvenTotalVolume) + " pcs cumulative (~" + fmtInt(Math.round(comp.breakEvenAnnualVolume)) + " pcs/yr over " + inp.programYears + " yrs)";
+    } else if (comp.breakEvenStatus === "mim_always") {
       beText = "MIM lower from unit 1";
-    } else if (res.comparison.breakEvenStatus === "cnc_always") {
-      beText = "CNC lower across all volumes";
-    } else if (res.comparison.breakEvenStatus === "cnc_above_breakeven") {
-      beText = fmtInt(res.comparison.breakEvenTotalVolume) + " pcs (CNC lower above break-even)";
+    } else if (comp.breakEvenStatus === "cnc_always") {
+      beText = "No Break-Even (CNC lower across all volumes)";
+    } else if (comp.breakEvenStatus === "cnc_above_breakeven") {
+      beText = fmtInt(comp.breakEvenTotalVolume) + " pcs (CNC lower above break-even)";
+    } else if (comp.breakEvenStatus === "tie_always") {
+      beText = "Cost parity across all volumes";
     }
+
+    var cfLines = res.cashFlowSchedule.map(function (row) {
+      return "  - " + row.label + ": MIM " + fmtCurrency(row.mimCashOut, 0) + " vs CNC " + fmtCurrency(row.cncCashOut, 0) + " | Cumulative Net (MIM vs CNC): " + fmtSignedCurrency(row.cumulativeNetCashFlow, 0);
+    });
 
     return [
       "=== MIM vs CNC Cost Estimate Summary (Indicative Demo Model) ===",
-      "Source: EPOCH SYMBOL Online Calculator (https://www.epochsymbol.com/)",
+      "Source: EPOCH SYMBOL Online Calculator (https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/)",
       "",
       "1. Part & Program Overview",
       "- Material: " + mat,
       "- Finished Part Weight: " + inp.partWeightG + " g",
       "- Geometric Complexity: " + inp.complexityId.toUpperCase(),
-      "- Annual Volume: " + fmtInt(inp.annualVolume) + " pcs/yr",
+      "- Annual Volume: " + fmtInt(inp.annualVolume) + " pcs/yr (" + inp.cncBatchesPerYear + " CNC batches/yr)",
       "- Program Life: " + inp.programYears + " yrs (Total: " + fmtInt(res.totalVolume) + " pcs)",
       "",
-      "2. Indicative Cost Comparison (Editable Demo Parameters)",
-      "- MIM Effective Unit Cost: " + fmtCurrency(res.mim.unitCost, 2) + "/pc (Tooling: " + fmtCurrency(res.mim.fixedTotal, 0) + ", Variable: " + fmtCurrency(res.mim.variablePerPart, 2) + "/pc)",
-      "- CNC Effective Unit Cost: " + fmtCurrency(res.cnc.unitCost, 2) + "/pc (Fixed NRE+Setup: " + fmtCurrency(res.cnc.fixedTotal, 0) + ", Variable: " + fmtCurrency(res.cnc.variablePerPart, 2) + "/pc)",
-      "- Estimated Total Program Cost: MIM " + fmtCurrency(res.mim.totalProgramCost, 0) + " vs CNC " + fmtCurrency(res.cnc.totalProgramCost, 0),
-      "- Indicated Lower-Cost Process: " + res.comparison.recommendedProcess + " (Est. savings: " + fmtCurrency(res.comparison.totalSavings, 0) + " / " + res.comparison.savingsPct.toFixed(1) + "%)",
-      "- Break-Even Volume: " + beText,
+      "2. Six Independent Cost & Financial Metrics (Editable Demo Parameters)",
+      "- [1] Total Program Cost: MIM " + fmtCurrency(res.mim.totalProgramCost, 0) + " vs CNC " + fmtCurrency(res.cnc.totalProgramCost, 0) + " (" + comp.recommendedProcess + " lower by " + fmtCurrency(comp.totalSavings, 0) + " / " + comp.savingsPct.toFixed(1) + "%)",
+      "- [2] All-In Unit Cost: MIM " + fmtCurrency(res.mim.unitCost, 2) + "/pc vs CNC " + fmtCurrency(res.cnc.unitCost, 2) + "/pc",
+      "- [3] Lifecycle Break-Even Volume: " + beText,
+      "- [4] Time-Based Tooling Payback (Actual Timing): " + formatPaybackText(comp, inp.programYears),
+      "- [5] Steady-State Annual Operating Savings (MIM vs CNC): " + fmtSignedCurrency(comp.annualSavings, 0) + "/yr (excludes t=0 tooling/NRE)",
+      "- [6] Cumulative Net Cash Flow (MIM vs CNC):"
+    ].concat(cfLines).concat([
+      "",
+      "Timing Assumption: Upfront t=0 capital includes only MIM mold tooling (" + fmtCurrency(res.mim.upfrontCapex, 0) + ") vs CNC fixture NRE (" + fmtCurrency(res.cnc.upfrontCapex, 0) + ").",
+      "CNC batch setup costs (" + fmtCurrency(res.cnc.annualSetup, 0) + "/yr) are accrued during each production year, never prepaid at t=0.",
       "",
       "Note: Numbers above are indicative estimates only, not a formal quote.",
       "Please attach 3D STEP/IGES and 2D PDF drawings with critical tolerances for a formal DFM & cost review.",
       "Contact: info@epochsymbol.com | https://www.epochsymbol.com/contact/"
-    ].join("\n");
+    ]).join("\n");
   }
 
   // ---------------------------------------------------------------------------
   // 5. Native SVG Chart Renderer (Zero External Libraries)
   // ---------------------------------------------------------------------------
+  function renderCashFlowSvg(res) {
+    var sched = res.cashFlowSchedule;
+    var W = 680;
+    var H = 310;
+    var pad = { top: 26, right: 26, bottom: 44, left: 76 };
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
+
+    var minVal = 0;
+    var maxVal = 0;
+    for (var i = 0; i < sched.length; i++) {
+      var v = sched[i].cumulativeNetCashFlow;
+      if (v < minVal) minVal = v;
+      if (v > maxVal) maxVal = v;
+    }
+    var span = maxVal - minVal;
+    if (span < 1) { maxVal += 1000; minVal -= 1000; span = maxVal - minVal; }
+    var yMax = maxVal + span * 0.12;
+    var yMin = minVal - span * 0.12;
+    var maxYear = Math.max(1, res.inputs.programYears);
+
+    function mapX(yr) { return pad.left + (yr / maxYear) * plotW; }
+    function mapY(val) { return pad.top + plotH - ((val - yMin) / (yMax - yMin)) * plotH; }
+
+    var zeroY = mapY(0);
+    var gridHtml = [];
+    for (var gy = 0; gy <= 4; gy++) {
+      var yVal = yMin + ((yMax - yMin) * gy) / 4;
+      var yPos = mapY(yVal).toFixed(1);
+      gridHtml.push('<line x1="' + pad.left + '" y1="' + yPos + '" x2="' + (W - pad.right) + '" y2="' + yPos + '" stroke="#e2e8f0" stroke-width="1"/>');
+      var yLbl = (yVal < 0 ? "-" : "") + fmtCompactCurrency(Math.abs(yVal));
+      gridHtml.push('<text x="' + (pad.left - 10) + '" y="' + (Number(yPos) + 4) + '" text-anchor="end" fill="#475569" font-size="11">' + yLbl + '</text>');
+    }
+    // Zero break-even cash flow line
+    gridHtml.push('<line x1="' + pad.left + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W - pad.right) + '" y2="' + zeroY.toFixed(1) + '" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,3"/>');
+
+    for (var xi = 0; xi < sched.length; xi++) {
+      var xPos = mapX(sched[xi].year).toFixed(1);
+      gridHtml.push('<line x1="' + xPos + '" y1="' + pad.top + '" x2="' + xPos + '" y2="' + (H - pad.bottom) + '" stroke="#f1f5f9" stroke-width="1"/>');
+      gridHtml.push('<text x="' + xPos + '" y="' + (H - pad.bottom + 18) + '" text-anchor="middle" fill="#475569" font-size="11">Yr ' + sched[xi].year + '</text>');
+    }
+
+    var pathParts = [];
+    var dotsHtml = [];
+    for (var j = 0; j < sched.length; j++) {
+      var px = mapX(sched[j].year).toFixed(1);
+      var py = mapY(sched[j].cumulativeNetCashFlow).toFixed(1);
+      pathParts.push((j === 0 ? "M" : "L") + px + "," + py);
+      var dotColor = sched[j].cumulativeNetCashFlow >= 0 ? "#0f766e" : "#b91c1c";
+      dotsHtml.push('<circle cx="' + px + '" cy="' + py + '" r="4.5" fill="' + dotColor + '" stroke="#ffffff" stroke-width="1.5"/>');
+    }
+
+    var markersHtml = [];
+    var pb = res.comparison.paybackYears;
+    if (pb !== null && pb > 0 && pb <= maxYear) {
+      var pbX = mapX(pb).toFixed(1);
+      markersHtml.push('<line x1="' + pbX + '" y1="' + pad.top + '" x2="' + pbX + '" y2="' + (H - pad.bottom) + '" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,4"/>');
+      markersHtml.push('<circle cx="' + pbX + '" cy="' + zeroY.toFixed(1) + '" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>');
+      var anchor = Number(pbX) > W - 150 ? "end" : "start";
+      var dx = anchor === "end" ? -8 : 8;
+      markersHtml.push('<text x="' + (Number(pbX) + dx) + '" y="' + Math.max(pad.top + 14, zeroY - 10).toFixed(1) + '" text-anchor="' + anchor + '" fill="#b45309" font-size="11" font-weight="700">Payback: ' + pb.toFixed(2) + ' yrs</text>');
+    }
+
+    return [
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cumulative Net Cash Flow (MIM vs CNC)" class="cost-svg">',
+      gridHtml.join(""),
+      '<line x1="' + pad.left + '" y1="' + (H - pad.bottom) + '" x2="' + (W - pad.right) + '" y2="' + (H - pad.bottom) + '" stroke="#94a3b8" stroke-width="1.2"/>',
+      '<line x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (H - pad.bottom) + '" stroke="#94a3b8" stroke-width="1.2"/>',
+      '<path d="' + pathParts.join(" ") + '" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linecap="round"/>',
+      dotsHtml.join(""),
+      markersHtml.join(""),
+      '<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">Program Timeline (Year 0 Upfront through Year ' + maxYear + ')</text>',
+      '<text x="15" y="' + (pad.top + plotH / 2) + '" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600" transform="rotate(-90 15 ' + (pad.top + plotH / 2) + ')">Cumulative Net Cash Flow (USD)</text>',
+      "</svg>"
+    ].join("");
+  }
+
   function renderSvgChart(res, mode) {
+    if (mode === "cashflow") {
+      return renderCashFlowSvg(res);
+    }
     var series = res.chartSeries;
     var pts = series.points;
     var W = 680;
@@ -515,7 +716,6 @@
       if (mVal > yMax) yMax = mVal;
       if (cVal > yMax) yMax = cVal;
     }
-    // For unit cost, cap extreme hyperbola spike at the very left so the crossing remains legible
     if (isUnit) {
       var refMax = Math.max(res.mim.unitCost, res.cnc.unitCost) * 3.2;
       if (yMax > refMax && refMax > 0) {
@@ -544,7 +744,6 @@
       cncPath.push((j === 0 ? "M" : "L") + px + "," + cy);
     }
 
-    // Gridlines (5 horizontal, 4 vertical)
     var gridHtml = [];
     for (var gy = 0; gy <= 4; gy++) {
       var yVal = (yMax * gy) / 4;
@@ -560,7 +759,6 @@
       gridHtml.push('<text x="' + xPos + '" y="' + (H - pad.bottom + 18) + '" text-anchor="middle" fill="#475569" font-size="11">' + fmtCompactVol(xVal) + '</text>');
     }
 
-    // Markers: Current Program Volume & Break-Even Volume
     var markersHtml = [];
     if (res.totalVolume >= xMin && res.totalVolume <= xMax) {
       var curX = mapX(res.totalVolume).toFixed(1);
@@ -576,8 +774,8 @@
     if (be && be >= xMin && be <= xMax && (res.comparison.breakEvenStatus === "mim_above_breakeven" || res.comparison.breakEvenStatus === "cnc_above_breakeven")) {
       var beX = mapX(be).toFixed(1);
       var beVal = isUnit
-        ? (res.mim.fixedTotal + res.mim.variablePerPart * be) / be
-        : (res.mim.fixedTotal + res.mim.variablePerPart * be);
+        ? (res.mim.upfrontCapex + res.mim.variablePerPart * be) / be
+        : (res.mim.upfrontCapex + res.mim.variablePerPart * be);
       var beY = mapY(beVal).toFixed(1);
       markersHtml.push('<line x1="' + beX + '" y1="' + pad.top + '" x2="' + beX + '" y2="' + (H - pad.bottom) + '" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,4"/>');
       markersHtml.push('<circle cx="' + beX + '" cy="' + beY + '" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>');
@@ -587,7 +785,7 @@
     }
 
     var xAxisTitle = "Cumulative Program Volume (pcs)";
-    var yAxisTitle = isUnit ? "Effective Unit Cost (USD/pc)" : "Total Program Cost (USD)";
+    var yAxisTitle = isUnit ? "All-In Unit Cost (USD/pc)" : "Total Program Cost (USD)";
 
     return [
       '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="MIM vs CNC Cost Curve" class="cost-svg">',
@@ -707,7 +905,7 @@
       if (beValEl && beSubEl) {
         if (r.comparison.breakEvenStatus === "mim_above_breakeven") {
           beValEl.textContent = fmtInt(r.comparison.breakEvenTotalVolume) + " pcs";
-          beSubEl.textContent = "~" + fmtInt(r.comparison.breakEvenAnnualVolume) + " pcs/yr (" + r.comparison.paybackYears.toFixed(1) + " yr payback)";
+          beSubEl.textContent = "~" + fmtInt(Math.round(r.comparison.breakEvenAnnualVolume)) + " pcs/yr over " + r.inputs.programYears + " yrs";
         } else if (r.comparison.breakEvenStatus === "mim_always") {
           beValEl.textContent = "From Unit 1";
           beSubEl.textContent = "MIM has lower fixed & variable costs";
@@ -751,6 +949,47 @@
       document.getElementById("tbl-cnc-fix-tot").textContent = fmtCurrency(r.cnc.fixedTotal, 0);
       document.getElementById("tbl-mim-tot").textContent = fmtCurrency(r.mim.totalProgramCost, 0);
       document.getElementById("tbl-cnc-tot").textContent = fmtCurrency(r.cnc.totalProgramCost, 0);
+
+      // KPI: Time-Based Tooling Payback (Metric 4)
+      var pbValEl = document.getElementById("kpi-payback");
+      var pbSubEl = document.getElementById("kpi-payback-sub");
+      if (pbValEl && pbSubEl) {
+        if (r.comparison.paybackStatus === "immediate") {
+          pbValEl.textContent = "Immediate";
+          pbSubEl.textContent = "MIM upfront tooling <= CNC fixture NRE";
+        } else if (r.comparison.paybackYears === null) {
+          pbValEl.textContent = "No Payback";
+          pbSubEl.textContent = "MIM recurring cost is not lower than CNC";
+        } else {
+          pbValEl.textContent = r.comparison.paybackYears.toFixed(2) + " yrs";
+          pbSubEl.textContent = "~" + r.comparison.paybackMonths.toFixed(1) + " mos (" + (r.comparison.paybackWithinProgram ? "within " : "exceeds ") + r.inputs.programYears + "-yr program)";
+        }
+      }
+
+      // KPI: Steady-State Annual Cost Savings (Metric 5)
+      var annValEl = document.getElementById("kpi-annual-savings");
+      var annSubEl = document.getElementById("kpi-annual-savings-sub");
+      if (annValEl && annSubEl) {
+        annValEl.textContent = fmtSignedCurrency(r.comparison.annualSavings, 0) + "/yr";
+        annSubEl.textContent = r.comparison.annualSavings >= 0
+          ? "Recurring annual MIM operating savings (excl. t=0 capex)"
+          : "CNC has lower recurring annual operating cost";
+      }
+
+      // Cumulative Cash Flow Table (Metric 6)
+      var cfBody = document.getElementById("cashflow-table-body");
+      if (cfBody) {
+        cfBody.innerHTML = r.cashFlowSchedule.map(function (row) {
+          var cls = row.cumulativeNetCashFlow >= 0 ? "cf-pos" : "cf-neg";
+          return "<tr>" +
+            "<td>" + row.label + "</td>" +
+            '<td class="num">' + fmtCurrency(row.mimCashOut, 0) + "</td>" +
+            '<td class="num">' + fmtCurrency(row.cncCashOut, 0) + "</td>" +
+            '<td class="num">' + fmtSignedCurrency(row.netSavings, 0) + "</td>" +
+            '<td class="num ' + cls + '">' + fmtSignedCurrency(row.cumulativeNetCashFlow, 0) + "</td>" +
+            "</tr>";
+        }).join("");
+      }
 
       // Advisories
       var advBox = document.getElementById("advisories-box");

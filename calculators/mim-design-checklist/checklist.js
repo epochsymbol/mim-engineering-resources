@@ -398,10 +398,13 @@
 
     var total = ITEMS.length;
     var checked = total - counts.unchecked;
+    var completionPct = round1((checked / total) * 100);
     var applicable = total - counts.na;
     var scored = counts.pass + counts.review + counts.risk;
     var weighted = counts.pass * STATE_WEIGHTS.pass + counts.review * STATE_WEIGHTS.review + counts.risk * STATE_WEIGHTS.risk;
-    var score = scored > 0 ? round1((weighted / scored) * 100) : null;
+    var evaluatedScore = scored > 0 ? round1((weighted / scored) * 100) : null;
+    var complete = counts.unchecked === 0;
+    var hasHighRisk = counts.risk > 0;
 
     var categories = CATEGORIES.map(function (cat) {
       var c = { id: cat.id, num: cat.num, title: cat.title, total: 0, pass: 0, review: 0, risk: 0, na: 0, unchecked: 0, score: null };
@@ -413,33 +416,59 @@
       var cs = c.pass + c.review + c.risk;
       c.score = cs > 0 ? round1(((c.pass + c.review * 0.5) / cs) * 100) : null;
       c.checked = c.total - c.unchecked;
+      c.completionPct = round1((c.checked / c.total) * 100);
       return c;
     });
 
+    // Band / Status priority order:
+    // 1) High Risk always takes top priority (even if assessment is incomplete).
+    // 2) If zero items checked -> not-started.
+    // 3) If any unchecked items remain -> incomplete (NEVER "ready").
+    // 4) If all items are checked as N/A (scored === 0) -> not-applicable (NEVER 100 or "ready").
+    // 5) Only when complete && scored > 0 && no high risk -> evaluate final readiness band.
     var band;
-    if (score === null) band = "not-started";
-    else if (counts.risk > 0 || score < 60) band = "high-risk";
-    else if (score < 85 || counts.review > 0) band = "needs-review";
-    else band = "ready";
-
-    var bandLabels = {
-      "not-started": "Not started",
-      "high-risk": "High-risk items to resolve",
-      "needs-review": "Needs DFM review",
-      "ready": "Looks ready for DFM review"
-    };
+    var bandLabel;
+    if (hasHighRisk) {
+      band = "high-risk";
+      bandLabel = complete
+        ? "High DFM Risk — Redesign Required"
+        : "High Risk Flagged (Assessment Incomplete)";
+    } else if (checked === 0) {
+      band = "not-started";
+      bandLabel = "Not Started — " + total + " Items Remaining";
+    } else if (!complete) {
+      band = "incomplete";
+      bandLabel = "Assessment Incomplete — " + counts.unchecked + " Item" + (counts.unchecked === 1 ? "" : "s") + " Remaining";
+    } else if (scored === 0) {
+      band = "not-applicable";
+      bandLabel = "Not Applicable — No Items Evaluated";
+    } else if (evaluatedScore >= 85 && counts.review === 0) {
+      band = "ready";
+      bandLabel = "DFM Ready for Quoting";
+    } else if (evaluatedScore >= 60) {
+      band = "needs-review";
+      bandLabel = "Needs Engineering Review";
+    } else {
+      band = "high-risk";
+      bandLabel = "High DFM Risk — Redesign Required";
+    }
 
     return {
       total: total,
       checked: checked,
-      progressPct: round1((checked / total) * 100),
+      completionPct: completionPct,
+      progressPct: completionPct,
       applicable: applicable,
       scored: scored,
+      applicableChecked: scored,
       counts: counts,
-      score: score,
+      evaluatedScore: evaluatedScore,
+      score: evaluatedScore,
       band: band,
-      bandLabel: bandLabels[band],
-      complete: counts.unchecked === 0,
+      bandLabel: bandLabel,
+      complete: complete,
+      hasHighRisk: hasHighRisk,
+      readinessConclusionAllowed: complete && scored > 0,
       categories: categories,
       highRiskItems: highRiskItems,
       reviewItems: reviewItems,
@@ -457,31 +486,52 @@
     var s = scoreResult || scoreAssessment(a);
     var list = [];
 
+    // 1. High-risk items ALWAYS come first, even when assessment is incomplete
+    if (s.counts.risk > 0) {
+      var names = s.highRiskItems.slice(0, 3).map(function (it) { return it.title; });
+      var more = s.highRiskItems.length > 3 ? " (+" + (s.highRiskItems.length - 3) + " more)" : "";
+      list.push({
+        id: "high-risk",
+        level: "danger",
+        message: "PRIORITY RISK: " + s.counts.risk + " high-risk item" + (s.counts.risk === 1 ? "" : "s") + " flagged: " + names.join("; ") + more + ". Resolve or review before tooling."
+      });
+    }
+
+    // 2. Incomplete checklist advisory — explicitly states final readiness conclusion is withheld
+    if (s.counts.unchecked > 0) {
+      list.push({
+        id: "unchecked",
+        level: "warn",
+        message: s.counts.unchecked + " of " + s.total + " items are still unchecked (" + s.completionPct + "% complete). No final readiness conclusion can be issued until all " + s.total + " items are checked."
+      });
+    }
+
+    // 3. All items marked N/A advisory
+    if (s.complete && s.scored === 0) {
+      list.push({
+        id: "all-na",
+        level: "warn",
+        message: "All " + s.total + " items are marked N/A. No applicable items were evaluated, so no DFM readiness score or approval conclusion applies."
+      });
+    }
+
+    // 4. Context engineering advisories (wall thickness / weight)
+    if (v.values.maxWallMm !== null) {
+      var wc = checkWallThickness(v.values.maxWallMm);
+      if (wc.status !== "within" && wc.status !== "empty") {
+        list.push({ id: "wall", level: wc.level === "caution" ? "warn" : wc.level, message: wc.message });
+      }
+    }
+
     if (v.values.weightG !== null && v.values.weightG > WEIGHT_ADVISORY_G) {
       list.push({
         id: "weight",
         level: "warn",
-        message: "Estimated weight is " + formatNumber(v.values.weightG) + " g (above 100 g). MIM is generally most economical for small, complex parts; confirm process suitability in DFM review."
+        message: "Estimated weight (" + formatNumber(v.values.weightG) + " g) is above " + WEIGHT_ADVISORY_G + " g. Parts above 50–100 g should also be compared against PM, investment casting, or CNC."
       });
     }
 
-    if (v.values.maxWallMm !== null) {
-      var wc = checkWallThickness(v.values.maxWallMm);
-      if (wc.level === "warn" || wc.level === "caution") {
-        list.push({ id: "wall", level: wc.level === "warn" ? "warn" : "info", message: "Max wall thickness: " + wc.message });
-      }
-    }
-
-    if (s.counts.risk > 0) {
-      var names = s.highRiskItems.slice(0, 4).map(function (it) { return it.title; });
-      var more = s.highRiskItems.length > 4 ? " and " + (s.highRiskItems.length - 4) + " more" : "";
-      list.push({
-        id: "high-risk",
-        level: "danger",
-        message: s.counts.risk + " high-risk item" + (s.counts.risk === 1 ? "" : "s") + ": " + names.join("; ") + more + ". Resolve or discuss these before tooling."
-      });
-    }
-
+    // 5. Needs review items
     if (s.counts.review > 0) {
       list.push({
         id: "review",
@@ -490,20 +540,12 @@
       });
     }
 
-    if (s.counts.unchecked > 0) {
-      list.push({
-        id: "unchecked",
-        level: "info",
-        message: s.counts.unchecked + " of " + s.total + " items are still unchecked. The score reflects only items you have assessed (N/A excluded)."
-      });
-    }
-
     if (!v.ok) {
       list.push({ id: "context-invalid", level: "warn", message: "Some part context fields contain invalid values and are left out of this summary." });
     }
 
     if (list.length === 0) {
-      list.push({ id: "clear", level: "ok", message: "No open advisories. Share the 3D model and 2D drawing for a drawing-based DFM review before tooling." });
+      list.push({ id: "clear", level: "ok", message: "All " + s.total + " items checked with no open advisories. Share the 3D model and 2D drawing for a drawing-based DFM review before tooling." });
     }
     return list;
   }
@@ -524,8 +566,10 @@
   // ---------------------------------------------------------------------------
   // 9. SVG readiness gauge
   // ---------------------------------------------------------------------------
-  function renderGaugeSvg(score, band) {
-    var pct = score === null || score === undefined ? 0 : Math.max(0, Math.min(100, Number(score)));
+  function renderGaugeSvg(score, band, opts) {
+    var complete = opts && typeof opts.complete === "boolean" ? opts.complete : (band !== "incomplete" && band !== "not-started");
+    var isNoScore = score === null || score === undefined || band === "not-applicable" || band === "not-started";
+    var pct = isNoScore ? 0 : Math.max(0, Math.min(100, Number(score)));
     var cx = 110, cy = 108, r = 86;
     var startAngle = Math.PI; // left
     function pointAt(fraction) {
@@ -535,15 +579,35 @@
     var p0 = pointAt(0);
     var p1 = pointAt(1);
     var track = "M " + p0.x.toFixed(2) + " " + p0.y.toFixed(2) + " A " + r + " " + r + " 0 0 1 " + p1.x.toFixed(2) + " " + p1.y.toFixed(2);
-    var colors = { "ready": "#0f766e", "needs-review": "#d97706", "high-risk": "#b91c1c", "not-started": "#94a3b8" };
-    var color = colors[band] || "#0f766e";
+    var colors = {
+      "ready": "#0f766e",
+      "needs-review": "#d97706",
+      "high-risk": "#b91c1c",
+      "incomplete": "#475569",
+      "not-applicable": "#64748b",
+      "not-started": "#94a3b8"
+    };
+    var color = colors[band] || "#475569";
     var valuePath = "";
-    if (pct > 0) {
+    if (!isNoScore && pct > 0) {
       var pv = pointAt(pct / 100);
-      var large = 0;
-      valuePath = "M " + p0.x.toFixed(2) + " " + p0.y.toFixed(2) + " A " + r + " " + r + " 0 " + large + " 1 " + pv.x.toFixed(2) + " " + pv.y.toFixed(2);
+      valuePath = "M " + p0.x.toFixed(2) + " " + p0.y.toFixed(2) + " A " + r + " " + r + " 0 0 1 " + pv.x.toFixed(2) + " " + pv.y.toFixed(2);
     }
-    var label = score === null || score === undefined ? "—" : (Math.round(pct * 10) / 10) + "%";
+    var label;
+    if (band === "not-applicable") label = "N/A";
+    else if (isNoScore) label = "—";
+    else label = (Math.round(pct * 10) / 10) + "%";
+
+    var subLabels = {
+      "ready": "DFM Ready",
+      "needs-review": "Needs Review",
+      "high-risk": complete ? "High DFM Risk" : "High Risk (Incomplete)",
+      "incomplete": "Evaluated (Incomplete)",
+      "not-applicable": "All Items N/A",
+      "not-started": "Not Started"
+    };
+    var subLabel = subLabels[band] || "Evaluated Score";
+
     var ticks = "";
     [0, 0.6, 0.85, 1].forEach(function (f) {
       var ang = startAngle - Math.PI * f;
@@ -551,12 +615,12 @@
       var x2 = cx + (r + 12) * Math.cos(ang), y2 = cy - (r + 12) * Math.sin(ang);
       ticks += '<line x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '" stroke="#cbd5e1" stroke-width="1.5" />';
     });
-    return '<svg class="gauge-svg" viewBox="0 0 220 128" role="img" aria-label="DFM readiness score ' + escapeHtml(label) + '" xmlns="http://www.w3.org/2000/svg">' +
+    return '<svg class="gauge-svg" viewBox="0 0 220 128" role="img" aria-label="' + escapeHtml(subLabel + " " + label) + '" xmlns="http://www.w3.org/2000/svg">' +
       '<path d="' + track + '" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-linecap="round" />' +
       (valuePath ? '<path d="' + valuePath + '" fill="none" stroke="' + color + '" stroke-width="16" stroke-linecap="round" />' : "") +
       ticks +
       '<text x="' + cx + '" y="' + (cy - 18) + '" text-anchor="middle" font-size="30" font-weight="800" fill="#0f172a" font-family="inherit">' + escapeHtml(label) + '</text>' +
-      '<text x="' + cx + '" y="' + (cy + 2) + '" text-anchor="middle" font-size="11" fill="#64748b" font-family="inherit">DFM Readiness</text>' +
+      '<text x="' + cx + '" y="' + (cy + 2) + '" text-anchor="middle" font-size="11" fill="#64748b" font-family="inherit">' + escapeHtml(subLabel) + '</text>' +
       '<text x="' + (p0.x) + '" y="' + (cy + 18) + '" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="inherit">0</text>' +
       '<text x="' + (p1.x) + '" y="' + (cy + 18) + '" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="inherit">100</text>' +
       "</svg>";
@@ -587,6 +651,12 @@
     return String(n || "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
   }
 
+  function formatEvaluatedScoreText(s) {
+    if (s.band === "not-applicable") return "N/A (all " + s.total + " items marked Not Applicable — no score)";
+    if (s.evaluatedScore === null) return "— (no applicable items assessed yet)";
+    return s.evaluatedScore + "% (across " + s.scored + " applicable checked item" + (s.scored === 1 ? "" : "s") + ")";
+  }
+
   function buildMarkdownReport(assessment, dateStr) {
     var a = cloneAssessment(assessment || {});
     var s = scoreAssessment(a);
@@ -600,11 +670,18 @@
     lines.push("## Part Context");
     lines = lines.concat(contextLines(a, true));
     lines.push("");
-    lines.push("## Readiness Summary");
-    lines.push("- **Progress:** " + s.checked + " / " + s.total + " items checked (" + s.progressPct + "%)");
-    lines.push("- **DFM Readiness Score:** " + (s.score === null ? "— (no items assessed yet)" : s.score + "%") + " — " + s.bandLabel);
-    lines.push("- **Pass:** " + s.counts.pass + " | **Needs Review:** " + s.counts.review + " | **High Risk:** " + s.counts.risk + " | **N/A:** " + s.counts.na + " | **Unchecked:** " + s.counts.unchecked);
-    lines.push("- Scoring: Pass = 1, Needs Review = 0.5, High Risk = 0; N/A and unchecked items are excluded.");
+    lines.push("## Assessment Summary");
+    lines.push("- **Overall Status:** " + s.bandLabel);
+    lines.push("- **Check Completion Rate:** " + s.checked + " / " + s.total + " items checked (" + s.completionPct + "%)");
+    lines.push("- **Evaluated Item Score (Applicable Checked Items Only):** " + formatEvaluatedScoreText(s));
+    if (s.hasHighRisk) {
+      lines.push("- **High-Risk Alert:** " + s.counts.risk + " high-risk item" + (s.counts.risk === 1 ? "" : "s") + " flagged — resolve before tooling.");
+    }
+    if (!s.complete) {
+      lines.push("- **Readiness Conclusion:** Withheld (" + s.counts.unchecked + " item" + (s.counts.unchecked === 1 ? "" : "s") + " remaining unchecked).");
+    }
+    lines.push("- **Item Counts:** Pass: " + s.counts.pass + " | Needs Review: " + s.counts.review + " | High Risk: " + s.counts.risk + " | N/A: " + s.counts.na + " | Unchecked: " + s.counts.unchecked);
+    lines.push("- Scoring rule: Pass = 1, Needs Review = 0.5, High Risk = 0; N/A and unchecked items are excluded from Evaluated Item Score. Final readiness conclusion requires 100% completion and at least 1 applicable item.");
     lines.push("");
     lines.push("## Advisories");
     advisories.forEach(function (ad) { lines.push("- " + ad.message); });
@@ -648,9 +725,13 @@
     lines.push("PART CONTEXT");
     lines = lines.concat(contextLines(a, false));
     lines.push("");
-    lines.push("READINESS");
-    lines.push("- Progress: " + s.checked + " / " + s.total + " checked");
-    lines.push("- DFM Readiness Score: " + (s.score === null ? "— (no items assessed yet)" : s.score + "%") + " (" + s.bandLabel + ")");
+    lines.push("ASSESSMENT SUMMARY");
+    lines.push("- Overall Status: " + s.bandLabel);
+    lines.push("- Check Completion Rate: " + s.checked + " / " + s.total + " checked (" + s.completionPct + "%)");
+    lines.push("- Evaluated Item Score (Applicable Checked Items): " + formatEvaluatedScoreText(s));
+    if (!s.complete) {
+      lines.push("- Readiness Conclusion: Withheld (" + s.counts.unchecked + " unchecked item" + (s.counts.unchecked === 1 ? "" : "s") + " remaining)");
+    }
     lines.push("- Pass " + s.counts.pass + " | Needs Review " + s.counts.review + " | High Risk " + s.counts.risk + " | N/A " + s.counts.na + " | Unchecked " + s.counts.unchecked);
     lines.push("");
     lines.push("ADVISORIES");
@@ -674,7 +755,7 @@
     }
     lines.push("CATEGORY PROGRESS");
     s.categories.forEach(function (c) {
-      lines.push("- " + c.num + ". " + c.title + ": " + c.checked + "/" + c.total + " checked" + (c.score === null ? "" : ", score " + c.score + "%"));
+      lines.push("- " + c.num + ". " + c.title + ": " + c.checked + "/" + c.total + " checked" + (c.score === null ? "" : ", evaluated score " + c.score + "%"));
     });
     lines.push("");
     lines.push("Preliminary self-check only; not a design approval or quotation. First-article inspection reports available on request.");
@@ -812,12 +893,26 @@
       var s = scoreAssessment(assessment);
       var setText = function (id, txt) { var el = $(id); if (el) el.textContent = txt; };
       setText("dash-progress", s.checked + " / " + s.total);
-      setText("dash-progress-pct", s.progressPct + "%");
+      setText("dash-progress-pct", s.completionPct + "%");
       var bar = $("progress-bar-fill");
-      if (bar) bar.style.width = s.progressPct + "%";
+      if (bar) bar.style.width = s.completionPct + "%";
       var pbar = $("progress-bar");
-      if (pbar) pbar.setAttribute("aria-valuenow", String(s.progressPct));
-      setText("dash-score", s.score === null ? "—" : s.score + "%");
+      if (pbar) pbar.setAttribute("aria-valuenow", String(s.completionPct));
+      var scoreDisplay = s.band === "not-applicable" ? "N/A" : (s.evaluatedScore === null ? "—" : s.evaluatedScore + "%");
+      setText("dash-score", scoreDisplay);
+      var scoreEl = $("dash-score");
+      if (scoreEl) scoreEl.className = "score-value score-" + s.band;
+      var scoreSub = "";
+      if (s.band === "not-applicable") {
+        scoreSub = "All " + s.total + " items marked N/A — no applicable score";
+      } else if (s.scored === 0) {
+        scoreSub = "No applicable items evaluated yet";
+      } else if (!s.complete) {
+        scoreSub = "Based on " + s.scored + " evaluated item" + (s.scored === 1 ? "" : "s") + " (" + s.counts.unchecked + " unchecked — conclusion withheld)";
+      } else {
+        scoreSub = "All " + s.total + " items checked (" + s.scored + " applicable, " + s.counts.na + " N/A)";
+      }
+      setText("dash-score-sub", scoreSub);
       setText("dash-band", s.bandLabel);
       var bandEl = $("dash-band");
       if (bandEl) bandEl.className = "band-pill band-" + s.band;
@@ -831,7 +926,7 @@
       setText("filter-count-unchecked", String(s.counts.unchecked));
 
       var gauge = $("gauge-container");
-      if (gauge) gauge.innerHTML = renderGaugeSvg(s.score, s.band);
+      if (gauge) gauge.innerHTML = renderGaugeSvg(s.evaluatedScore, s.band, { complete: s.complete });
 
       var adv = $("advisories");
       if (adv) {

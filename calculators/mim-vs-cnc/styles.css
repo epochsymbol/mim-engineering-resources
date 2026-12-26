@@ -767,3 +767,7 @@ body {
     padding: 10px 12px;
   }
 }
+
+/* Cumulative Cash Flow signs */
+.cf-pos { color: #0f766e; font-weight: 700; }
+.cf-neg { color: #b91c1c; font-weight: 700; }

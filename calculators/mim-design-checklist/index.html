@@ -676,20 +676,21 @@
 
           <div class="progress-block">
             <div class="progress-labels">
-              <span>Progress</span>
+              <span>Check Completion Rate</span>
               <strong id="dash-progress">0 / 28</strong>
             </div>
-            <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Checklist progress">
+            <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Check completion rate">
               <div class="progress-bar-fill" id="progress-bar-fill"></div>
             </div>
             <div class="progress-pct" id="dash-progress-pct">0%</div>
           </div>
 
           <div class="score-line">
-            <span>DFM Readiness Score</span>
-            <strong id="dash-score">&mdash;</strong>
+            <span>Evaluated Item Score</span>
+            <strong id="dash-score" class="score-value score-not-started">&mdash;</strong>
           </div>
-          <p class="score-note">Pass = 1, Needs Review = 0.5, High Risk = 0. N/A and unchecked items are excluded from the score.</p>
+          <p class="score-sub" id="dash-score-sub">No applicable items evaluated yet</p>
+          <p class="score-note">Applicable checked items only: Pass = 1, Needs Review = 0.5, High Risk = 0. N/A and unchecked items are excluded; final readiness requires 100% completion.</p>
 
           <div class="count-grid">
             <div class="count-card count-pass"><span class="count-label">Pass</span><strong id="count-pass">0</strong></div>
@@ -742,17 +743,19 @@
         <summary>How the DFM Readiness Score Is Calculated</summary>
         <div class="formula-grid">
           <div class="formula-box">
-            <h4>Score</h4>
-            <code>Score (%) = (Pass &times; 1 + Needs Review &times; 0.5 + High Risk &times; 0) / (Pass + Needs Review + High Risk) &times; 100</code>
-            <p>N/A items are excluded because they do not apply to the part. Unchecked items are excluded from the score and tracked separately as progress, so an unfinished checklist is not treated as a failed design.</p>
+            <h4>Completion Rate vs. Evaluated Item Score</h4>
+            <code>Completion Rate (%) = Checked / 28 &times; 100</code>
+            <code>Evaluated Score (%) = (Pass &times; 1 + Needs Review &times; 0.5 + High Risk &times; 0) / (Pass + Needs Review + High Risk) &times; 100</code>
+            <p>Completion rate and evaluated score are tracked separately. N/A and unchecked items are excluded from Evaluated Score. When all 28 items are marked N/A, no score is issued (<code>N/A</code>, never 100%).</p>
           </div>
           <div class="formula-box">
-            <h4>Readiness Band</h4>
+            <h4>Status &amp; Readiness Band Priority</h4>
             <ul class="limitations-list">
-              <li><strong>Looks ready for DFM review:</strong> score &ge; 85%, no High Risk items, and no Needs Review items.</li>
-              <li><strong>Needs DFM review:</strong> score from 60% to below 85%, or any Needs Review item while no item is High Risk.</li>
-              <li><strong>High-risk items to resolve:</strong> any High Risk item, or score below 60%.</li>
-              <li><strong>Not started:</strong> no applicable item has been assessed yet.</li>
+              <li><strong>High Risk (top priority):</strong> any High Risk item triggers a risk alert immediately, even while items remain unchecked.</li>
+              <li><strong>Assessment Incomplete:</strong> if any item remains unchecked (and no High Risk is flagged), a final readiness conclusion is withheld.</li>
+              <li><strong>Not Applicable:</strong> if all 28 items are marked N/A, no score or readiness conclusion is issued.</li>
+              <li><strong>DFM Ready for Quoting:</strong> all 28 items checked, at least 1 applicable item, Evaluated Score &ge; 85%, zero High Risk, and zero Needs Review.</li>
+              <li><strong>Needs Engineering Review:</strong> all 28 items checked, no High Risk, and Evaluated Score &ge; 60% (or any Needs Review item).</li>
             </ul>
           </div>
           <div class="formula-box">

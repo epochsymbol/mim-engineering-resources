@@ -1,67 +1,28 @@
-# MIM Design Checklist
+# MIM Design Checklist (Interactive DFM Self-Check)
 
-A free, browser-based design-for-manufacturing (DFM) self-check for **Metal Injection Molding (MIM)**. It walks through **28 checklist items** in 8 categories and produces a readiness score for design review. No account or email address is required.
+Zero-dependency HTML/CSS/JS interactive Design for Manufacturing (DFM) self-check tool covering 8 engineering categories and 28 MIM design rules.
 
-Maintained by **[EPOCH SYMBOL](https://www.epochsymbol.com/)**.
+- **Live tool on EPOCH SYMBOL website:** [https://www.epochsymbol.com/tools/mim-design-checklist/](https://www.epochsymbol.com/tools/mim-design-checklist/)
+- **License:** Source code in this directory is licensed under the [MIT License](../../LICENSE-CODE).
 
-- Open the tool locally: [`index.html`](./index.html)
-- Live tool: <https://www.epochsymbol.com/tools/mim-design-checklist/>
-- Tools hub: <https://www.epochsymbol.com/tools/>
-- Related guide: [MIM Design Guide](https://www.epochsymbol.com/insights/mim-design-guide/)
+## Scoring & Readiness Logic (Updated in Round 2 Remediation)
 
-The page sets `rel="canonical"` to the official EPOCH SYMBOL tool URL.
+The tool strictly separates **Check Completion Rate** from **Evaluated Item Score**:
 
-## Files
+- **Check Completion Rate:** `Checked / 28 × 100%`
+- **Evaluated Item Score (Applicable Checked Items Only):** `(Pass × 1 + Needs Review × 0.5 + High Risk × 0) / (Pass + Needs Review + High Risk) × 100%`
+- **Status Priority Order:**
+  1. **High Risk (Top Priority):** Any `High Risk` item immediately flags `High DFM Risk` (even when items remain unchecked).
+  2. **Not Started:** Zero items checked (`evaluatedScore = null`).
+  3. **Assessment Incomplete:** Any unchecked item remaining withholds any final `DFM Ready` conclusion.
+  4. **Not Applicable:** If all 28 items are marked `N/A`, `evaluatedScore = null` (displays `N/A`, never `100%`).
+  5. **Final Readiness Band (only when 100% complete and ≥ 1 applicable item):**
+     - `DFM Ready for Quoting`: `evaluatedScore >= 85%`, zero `High Risk`, zero `Needs Review`.
+     - `Needs Engineering Review`: `evaluatedScore >= 60%` (or any `Needs Review` item) with zero `High Risk`.
+     - `High DFM Risk — Redesign Required`: `evaluatedScore < 60%` or any `High Risk` item.
 
-| File | Purpose |
-| :--- | :--- |
-| [`index.html`](./index.html) | Checklist page, scoring dashboard, filters, and report export |
-| [`styles.css`](./styles.css) | Responsive layout for desktop and mobile, plus print styles |
-| [`checklist.js`](./checklist.js) | Checklist data, scoring, validation, and report text |
-| [`test-checklist.js`](./test-checklist.js) | Node.js tests for scoring, filters, validation, and page structure |
-
-There are no third-party libraries, CDNs, or build steps.
-
-## How to use it
-
-1. Open `index.html` in a browser, or serve this folder locally:
-
-   ```bash
-   cd calculators/mim-design-checklist
-   python3 -m http.server 8080
-   ```
-
-   Then open <http://localhost:8080>.
-
-2. Review each item and mark it **Pass**, **Needs Review**, **High Risk**, or **N/A**.
-3. Use the readiness score and filters to see open DFM questions before an RFQ.
-4. Export or print the review notes if you want a record for the drawing review.
-
-The score is a screening aid. It does not replace a drawing review. Tolerances, material, and process fit are confirmed per drawing.
-
-## The 28 DFM items
-
-| Category | Items |
-| :--- | :--- |
-| 1. Wall Thickness & Uniformity | Nominal wall thickness within the preliminary range; thick sections are cored out; thick-to-thin transitions are gradual; reinforcing ribs are thinner than the adjoining wall |
-| 2. Fillets, Radii & Sharp Corners | Internal corners are filleted; non-functional external edges allow a small edge break; functional sharp edges are identified on the drawing |
-| 3. Draft Angles & Mold Ejection | Mold-opening direction is defined; draft is reviewed on deep or textured features; ejection surfaces are identified |
-| 4. Holes, Threads & Undercuts | Holes are aligned with the mold-opening direction; cross-holes and side-actions are justified; internal undercuts are eliminated or flagged; thread strategy is decided |
-| 5. Gate, Parting Line & Ejector Pin Marks | Parting line avoids functional surfaces; gate exclusion zones are marked; ejector pin mark locations are defined |
-| 6. Sintering Support & Shrinkage | A flat sintering support surface is available; overhangs and cantilevers are reviewed; sintering shrinkage is understood as a tooling matter |
-| 7. Tolerances & Secondary Machining | Critical-to-function dimensions are separated; general tolerances match as-sintered capability; secondary machining and finish stock are identified; datums and GD&T are realistic |
-| 8. Material, Surface Finish & RFQ Readiness | Target material is defined; density and surface finish expectations are aligned; 3D STEP model and 2D drawing with GD&T are ready; inspection documentation scope is stated |
-
-## Tests
+## Running Tests
 
 ```bash
-cd calculators/mim-design-checklist
-node test-checklist.js
+node calculators/mim-design-checklist/test-checklist.js
 ```
-
-## License
-
-- HTML, CSS, and JavaScript in this folder are licensed under the [MIT License](../../LICENSE-CODE-MIT.txt). Copyright (c) 2026 EPOCH SYMBOL.
-- This README is licensed under [CC BY 4.0](../../LICENSE-DOCS-CC-BY-4.0.txt).
-
-See the repository [LICENSE](../../LICENSE).

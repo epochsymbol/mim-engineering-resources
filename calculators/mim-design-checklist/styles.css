@@ -506,7 +506,22 @@ body {
 .band-ready { background: var(--mim-bg); border-color: var(--mim-border); color: var(--mim-color); }
 .band-needs-review { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-color); }
 .band-high-risk { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-color); }
+.band-incomplete { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+.band-not-applicable { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
 .band-not-started { background: var(--bg-subtle); color: var(--text-muted); }
+
+.score-sub {
+  margin: 4px 0 6px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.score-value.score-ready { color: var(--mim-color); }
+.score-value.score-needs-review { color: var(--amber-color); }
+.score-value.score-high-risk { color: var(--danger-color); }
+.score-value.score-incomplete,
+.score-value.score-not-applicable,
+.score-value.score-not-started { color: var(--text-secondary); }
 
 .progress-block { margin: 8px 0 12px; }
 

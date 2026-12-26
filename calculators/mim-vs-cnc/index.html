@@ -61,7 +61,7 @@
           <div class="field-grid">
             <div class="field">
               <label for="annualVolume">Annual Volume (pcs/yr)</label>
-              <input id="annualVolume" name="annualVolume" type="number" min="100" max="10000000" step="100" required />
+              <input id="annualVolume" name="annualVolume" type="number" min="1" max="10000000" step="100" required />
               <span class="field-error" id="err-annualVolume" hidden></span>
             </div>
             <div class="field">
@@ -107,7 +107,7 @@
           <div class="field-grid">
             <div class="field">
               <label for="mimToolingCost">Mold Tooling Cost ($)</label>
-              <input id="mimToolingCost" name="mimToolingCost" type="number" min="1000" max="500000" step="500" required />
+              <input id="mimToolingCost" name="mimToolingCost" type="number" min="0" max="500000" step="500" required />
               <span class="field-hint">Single or multi-cavity hard mold</span>
               <span class="field-error" id="err-mimToolingCost" hidden></span>
             </div>
@@ -207,14 +207,24 @@
               <div class="kpi-sub" id="kpi-breakeven-sub"></div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">MIM Effective Unit Cost</div>
+              <div class="kpi-label">MIM All-In Unit Cost</div>
               <div class="kpi-value kpi-mim" id="kpi-mim-unit">&mdash;</div>
               <div class="kpi-sub" id="kpi-mim-sub"></div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">CNC Effective Unit Cost</div>
+              <div class="kpi-label">CNC All-In Unit Cost</div>
               <div class="kpi-value kpi-cnc" id="kpi-cnc-unit">&mdash;</div>
               <div class="kpi-sub" id="kpi-cnc-sub"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Tooling Payback (Actual Timing)</div>
+              <div class="kpi-value" id="kpi-payback">&mdash;</div>
+              <div class="kpi-sub" id="kpi-payback-sub"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Annual Operating Savings</div>
+              <div class="kpi-value" id="kpi-annual-savings">&mdash;</div>
+              <div class="kpi-sub" id="kpi-annual-savings-sub"></div>
             </div>
           </div>
 
@@ -235,6 +245,7 @@
               <div class="chart-toggle" role="group" aria-label="Chart View Mode">
                 <button type="button" class="btn is-active" data-chart-mode="unit">Unit Cost</button>
                 <button type="button" class="btn" data-chart-mode="total">Total Cost</button>
+                <button type="button" class="btn" data-chart-mode="cashflow">Cash Flow</button>
               </div>
             </div>
             <div id="chart-container"></div>
@@ -300,6 +311,28 @@
               </table>
             </div>
           </section>
+
+          <!-- Year-by-Year Cumulative Cash Flow Schedule -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Cumulative Cash Flow Schedule (MIM vs CNC)</h2>
+              <span class="badge-demo">Actual Timing</span>
+            </div>
+            <div class="table-wrap">
+              <table class="breakdown-table" id="cashflow-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th class="num">MIM Outflow</th>
+                    <th class="num">CNC Outflow</th>
+                    <th class="num">Annual Net Savings</th>
+                    <th class="num">Cumulative Net (MIM vs CNC)</th>
+                  </tr>
+                </thead>
+                <tbody id="cashflow-table-body"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
       </div>
     </main>
@@ -324,12 +357,14 @@
             <code>TC_CNC = F_CNC + (C_CNC_var &times; V_total)</code>
           </div>
           <div class="formula-box">
-            <h4>Break-Even Volume Formula</h4>
-            <code>V_BE = ceil((Tooling_$ &minus; F_CNC) / (C_CNC_var &minus; C_MIM_var))</code>
-            <code>V_BE_annual = V_BE / Program_Years</code>
-            <code>Payback_Years = V_BE / Annual_Volume</code>
+            <h4>Break-Even, Payback &amp; Cash Flow (Actual Timing)</h4>
+            <code>Net_Upfront_Capex (t=0) = MIM_Tooling_$ &minus; CNC_Fixture_NRE_$</code>
+            <code>C_CNC_recurring = C_CNC_var + (Setup_$/batch &times; Batches/yr) / Annual_Volume</code>
+            <code>V_BE = ceil(Net_Upfront_Capex / (C_CNC_recurring &minus; C_MIM_var))</code>
+            <code>Annual_Savings = Annual_Volume &times; (C_CNC_var &minus; C_MIM_var) + (Setup_$/batch &times; Batches/yr)</code>
+            <code>Payback_Years = Net_Upfront_Capex / Annual_Savings</code>
             <p style="margin: 6px 0 0; color: #475569; font-size: 0.8rem;">
-              Applies when MIM has higher upfront fixed cost and lower per-part variable cost.
+              <strong>Batch-Setup Timing Assumption:</strong> Upfront <code>t=0</code> capital includes only MIM mold tooling vs. CNC fixture NRE. Recurring CNC batch setup costs are accrued during each production year and are never prepaid or credited at <code>t=0</code>, so Payback Period is invariant to Program Life.
             </p>
           </div>
         </div>
