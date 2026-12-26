@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIM vs CNC Cost Comparison Calculator | EPOCH SYMBOL</title>
+  <meta name="description" content="Free interactive Metal Injection Molding (MIM) vs CNC Machining cost &amp; break-even volume calculator for mechanical engineers and OEM sourcing teams. Transparent formulas, editable parameters, no email required." />
+  <link rel="canonical" href="https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Header -->
+    <header class="site-header">
+      <div>
+        <div class="brand-eyebrow">
+          <a href="https://www.epochsymbol.com/" target="_blank" rel="noopener noreferrer">EPOCH SYMBOL</a>
+          <span>&bull;</span>
+          <span>Precision Metal Components</span>
+        </div>
+        <h1>MIM vs CNC Cost Comparison Calculator</h1>
+        <p class="header-subtitle">
+          Estimate effective unit cost, total program cost, and break-even production volume between
+          <strong>Metal Injection Molding (MIM)</strong> and <strong>CNC Machining</strong> for small, complex metal parts.
+        </p>
+      </div>
+      <div class="header-meta">
+        <span class="badge-free">Free Engineering Tool &bull; No Sign-Up Required</span>
+      </div>
+    </header>
+
+    <!-- Prominent Demo Parameter Disclaimer -->
+    <div class="demo-notice" role="note">
+      <div>
+        <strong>Editable Demo Parameters (Indicative Reference Only &mdash; Not a Formal Quote):</strong>
+        All pre-filled tooling, feedstock, cycle-time, and shop-rate figures are illustrative engineering defaults.
+        Replace any field with your actual supplier quotes or internal shop rates to run your own break-even analysis.
+      </div>
+    </div>
+
+    <!-- Preset Scenarios Bar -->
+    <div class="preset-bar" aria-label="Preset Engineering Scenarios">
+      <div class="preset-group">
+        <span class="preset-label">Demo Presets:</span>
+        <button type="button" class="btn is-active" data-preset="complex-lock-gear">Complex Lock / Gear (MIM)</button>
+        <button type="button" class="btn" data-preset="simple-bracket">Simple Bracket (CNC)</button>
+        <button type="button" class="btn" data-preset="auto-sensor-housing">High-Volume Sensor Housing</button>
+      </div>
+      <button type="button" class="btn btn-reset" id="btn-reset">Reset to Defaults</button>
+    </div>
+
+    <!-- Main 2-Column Calculator -->
+    <main class="calc-grid">
+      <!-- Left: Inputs -->
+      <form id="calc-form" novalidate aria-label="MIM vs CNC Cost Parameters">
+        <!-- Section 1: Part & Program -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Part &amp; Program Definition</h2>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="annualVolume">Annual Volume (pcs/yr)</label>
+              <input id="annualVolume" name="annualVolume" type="number" min="100" max="10000000" step="100" required />
+              <span class="field-error" id="err-annualVolume" hidden></span>
+            </div>
+            <div class="field">
+              <label for="programYears">Program Life (years)</label>
+              <input id="programYears" name="programYears" type="number" min="1" max="10" step="0.5" required />
+              <span class="field-hint">Tooling amortization horizon</span>
+              <span class="field-error" id="err-programYears" hidden></span>
+            </div>
+            <div class="field">
+              <label for="partWeightG">Finished Part Weight (g)</label>
+              <input id="partWeightG" name="partWeightG" type="number" min="0.2" max="500" step="0.1" required />
+              <span class="field-hint">Typical MIM sweet spot: 1&ndash;50 g</span>
+              <span class="field-error" id="err-partWeightG" hidden></span>
+            </div>
+            <div class="field">
+              <label for="complexityId">Geometric Complexity</label>
+              <select id="complexityId" name="complexityId">
+                <option value="low">Low (2.5D / simple features)</option>
+                <option value="medium" selected>Medium (multi-face / cross-holes)</option>
+                <option value="high">High (3D contours / thin walls / splines)</option>
+              </select>
+            </div>
+            <div class="field field-full">
+              <label for="materialId">Alloy / Material Family</label>
+              <select id="materialId" name="materialId">
+                <option value="316L" selected>316L Stainless Steel</option>
+                <option value="17-4PH">17-4PH Stainless Steel</option>
+                <option value="4605">4605 Low-Alloy Steel (Fe-2Ni)</option>
+                <option value="304L">304L Stainless Steel</option>
+                <option value="custom">Custom Alloy (Manual Pricing)</option>
+              </select>
+              <span class="field-hint" id="material-note"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: MIM Parameters -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="dot dot-mim"></span>2. MIM Cost Parameters</h2>
+            <span class="badge-demo">Editable Demo Params</span>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="mimToolingCost">Mold Tooling Cost ($)</label>
+              <input id="mimToolingCost" name="mimToolingCost" type="number" min="1000" max="500000" step="500" required />
+              <span class="field-hint">Single or multi-cavity hard mold</span>
+              <span class="field-error" id="err-mimToolingCost" hidden></span>
+            </div>
+            <div class="field">
+              <label for="mimFeedstockPricePerKg">MIM Feedstock ($/kg)</label>
+              <input id="mimFeedstockPricePerKg" name="mimFeedstockPricePerKg" type="number" min="5" max="500" step="0.5" required />
+              <span class="field-error" id="err-mimFeedstockPricePerKg" hidden></span>
+            </div>
+            <div class="field">
+              <label for="mimConversionCostPerPart">Conversion Cost ($/pc)</label>
+              <input id="mimConversionCostPerPart" name="mimConversionCostPerPart" type="number" min="0.05" max="200" step="0.05" required />
+              <span class="field-hint">Molding + debinding + sintering</span>
+              <span class="field-error" id="err-mimConversionCostPerPart" hidden></span>
+            </div>
+            <div class="field">
+              <label for="mimYieldPct">Process Yield (%)</label>
+              <input id="mimYieldPct" name="mimYieldPct" type="number" min="50" max="100" step="0.5" required />
+              <span class="field-hint">Good parts / molded parts</span>
+              <span class="field-error" id="err-mimYieldPct" hidden></span>
+            </div>
+            <div class="field field-full">
+              <label for="mimSecondaryOpsPerPart">Optional Secondary Ops / Finishing ($/pc)</label>
+              <input id="mimSecondaryOpsPerPart" name="mimSecondaryOpsPerPart" type="number" min="0" max="200" step="0.05" required />
+              <span class="field-hint">Set to 0 if as-sintered; add tapping, reaming, grinding, or surface treatment if needed</span>
+              <span class="field-error" id="err-mimSecondaryOpsPerPart" hidden></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: CNC Parameters -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="dot dot-cnc"></span>3. CNC Machining Parameters</h2>
+            <span class="badge-demo">Editable Demo Params</span>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="cncNreFixtureCost">Fixture &amp; CAM NRE ($)</label>
+              <input id="cncNreFixtureCost" name="cncNreFixtureCost" type="number" min="0" max="100000" step="100" required />
+              <span class="field-error" id="err-cncNreFixtureCost" hidden></span>
+            </div>
+            <div class="field">
+              <label for="cncRawStockPricePerKg">Bar / Billet Stock ($/kg)</label>
+              <input id="cncRawStockPricePerKg" name="cncRawStockPricePerKg" type="number" min="1" max="500" step="0.5" required />
+              <span class="field-error" id="err-cncRawStockPricePerKg" hidden></span>
+            </div>
+            <div class="field">
+              <label for="cncBuyToFlyRatio">Buy-to-Fly Ratio</label>
+              <input id="cncBuyToFlyRatio" name="cncBuyToFlyRatio" type="number" min="1" max="25" step="0.1" required />
+              <span class="field-hint">Raw billet mass &divide; finished mass</span>
+              <span class="field-error" id="err-cncBuyToFlyRatio" hidden></span>
+            </div>
+            <div class="field">
+              <label for="cncCycleTimeMin">CNC Cycle Time (min/pc)</label>
+              <input id="cncCycleTimeMin" name="cncCycleTimeMin" type="number" min="0.1" max="600" step="0.1" required />
+              <span class="field-error" id="err-cncCycleTimeMin" hidden></span>
+            </div>
+            <div class="field">
+              <label for="cncMachineRatePerHr">Shop Hourly Rate ($/hr)</label>
+              <input id="cncMachineRatePerHr" name="cncMachineRatePerHr" type="number" min="10" max="500" step="1" required />
+              <span class="field-error" id="err-cncMachineRatePerHr" hidden></span>
+            </div>
+            <div class="field">
+              <label for="cncSetupCostPerBatch">Setup Cost ($/batch)</label>
+              <input id="cncSetupCostPerBatch" name="cncSetupCostPerBatch" type="number" min="0" max="20000" step="25" required />
+              <span class="field-error" id="err-cncSetupCostPerBatch" hidden></span>
+            </div>
+            <div class="field">
+              <label for="cncBatchesPerYear">Production Batches / Yr</label>
+              <input id="cncBatchesPerYear" name="cncBatchesPerYear" type="number" min="1" max="52" step="1" required />
+              <span class="field-error" id="err-cncBatchesPerYear" hidden></span>
+            </div>
+            <div class="field">
+              <label for="cncSecondaryOpsPerPart">Deburring / Finishing ($/pc)</label>
+              <input id="cncSecondaryOpsPerPart" name="cncSecondaryOpsPerPart" type="number" min="0" max="200" step="0.05" required />
+              <span class="field-error" id="err-cncSecondaryOpsPerPart" hidden></span>
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <!-- Right: Results Dashboard -->
+      <div class="results-col">
+        <div id="validation-banner" class="validation-banner" role="alert" hidden></div>
+
+        <div id="results-content" class="results-content">
+          <!-- KPI Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Indicated Lower-Cost Process</div>
+              <div class="kpi-value" id="kpi-rec-process">&mdash;</div>
+              <div class="kpi-sub" id="kpi-rec-sub"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Break-Even Volume</div>
+              <div class="kpi-value" id="kpi-breakeven">&mdash;</div>
+              <div class="kpi-sub" id="kpi-breakeven-sub"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">MIM Effective Unit Cost</div>
+              <div class="kpi-value kpi-mim" id="kpi-mim-unit">&mdash;</div>
+              <div class="kpi-sub" id="kpi-mim-sub"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">CNC Effective Unit Cost</div>
+              <div class="kpi-value kpi-cnc" id="kpi-cnc-unit">&mdash;</div>
+              <div class="kpi-sub" id="kpi-cnc-sub"></div>
+            </div>
+          </div>
+
+          <!-- Contextual Engineering Advisories -->
+          <div id="advisories-box" class="advisories-box" hidden></div>
+
+          <!-- Native SVG Break-Even Chart -->
+          <section class="card">
+            <div class="chart-header">
+              <div>
+                <h2 class="card-title">Cost &amp; Break-Even Curve</h2>
+                <div class="chart-legend" style="margin-top: 6px;">
+                  <span class="legend-item"><span class="legend-swatch swatch-mim"></span>MIM</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-cnc"></span>CNC Machining</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-be"></span>Break-Even</span>
+                </div>
+              </div>
+              <div class="chart-toggle" role="group" aria-label="Chart View Mode">
+                <button type="button" class="btn is-active" data-chart-mode="unit">Unit Cost</button>
+                <button type="button" class="btn" data-chart-mode="total">Total Cost</button>
+              </div>
+            </div>
+            <div id="chart-container"></div>
+          </section>
+
+          <!-- Detailed Cost Breakdown Table -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Detailed Cost Breakdown (Indicative)</h2>
+              <span class="badge-demo">Demo Estimate</span>
+            </div>
+            <div class="table-wrap">
+              <table class="breakdown-table">
+                <thead>
+                  <tr>
+                    <th>Cost Component</th>
+                    <th class="num">MIM</th>
+                    <th class="num">CNC Machining</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Material Cost per Part</td>
+                    <td class="num" id="tbl-mim-mat">&mdash;</td>
+                    <td class="num" id="tbl-cnc-mat">&mdash;</td>
+                  </tr>
+                  <tr>
+                    <td>Core Process (Conversion / Machining)</td>
+                    <td class="num" id="tbl-mim-proc">&mdash;</td>
+                    <td class="num" id="tbl-cnc-proc">&mdash;</td>
+                  </tr>
+                  <tr>
+                    <td>Secondary Ops / Finishing</td>
+                    <td class="num" id="tbl-mim-sec">&mdash;</td>
+                    <td class="num" id="tbl-cnc-sec">&mdash;</td>
+                  </tr>
+                  <tr class="row-subtotal">
+                    <td>Variable Cost per Part</td>
+                    <td class="num" id="tbl-mim-var">&mdash;</td>
+                    <td class="num" id="tbl-cnc-var">&mdash;</td>
+                  </tr>
+                  <tr>
+                    <td>Amortized Fixed Cost per Part</td>
+                    <td class="num" id="tbl-mim-fix-unit">&mdash;</td>
+                    <td class="num" id="tbl-cnc-fix-unit">&mdash;</td>
+                  </tr>
+                  <tr class="row-subtotal">
+                    <td>Effective Unit Cost (Amortized)</td>
+                    <td class="num" id="tbl-mim-unit">&mdash;</td>
+                    <td class="num" id="tbl-cnc-unit">&mdash;</td>
+                  </tr>
+                  <tr>
+                    <td>Total Fixed Program Cost (Tooling / NRE + Setups)</td>
+                    <td class="num" id="tbl-mim-fix-tot">&mdash;</td>
+                    <td class="num" id="tbl-cnc-fix-tot">&mdash;</td>
+                  </tr>
+                  <tr class="row-total">
+                    <td>Total Program Cost</td>
+                    <td class="num" id="tbl-mim-tot">&mdash;</td>
+                    <td class="num" id="tbl-cnc-tot">&mdash;</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Transparent Formulas & Model Limitations -->
+    <section class="card details-card">
+      <details open>
+        <summary>Calculation Formulas, Model Assumptions &amp; Limitations</summary>
+        <div class="formula-grid">
+          <div class="formula-box">
+            <h4>MIM Cost Formulas</h4>
+            <code>V_total = Annual_Volume &times; Program_Years</code>
+            <code>C_MIM_var = ((Weight_kg &times; Feedstock_$/kg) + Conversion_$) / (Yield_% / 100) + Secondary_$</code>
+            <code>C_MIM_unit = C_MIM_var + (Tooling_$ / V_total)</code>
+            <code>TC_MIM = Tooling_$ + (C_MIM_var &times; V_total)</code>
+          </div>
+          <div class="formula-box">
+            <h4>CNC Machining Cost Formulas</h4>
+            <code>C_CNC_var = (Weight_kg &times; BuyToFly &times; Stock_$/kg) + (Cycle_min / 60 &times; Rate_$/hr) + Secondary_$</code>
+            <code>F_CNC = Fixture_NRE_$ + (Setup_$/batch &times; Batches/yr &times; Program_Years)</code>
+            <code>C_CNC_unit = C_CNC_var + (F_CNC / V_total)</code>
+            <code>TC_CNC = F_CNC + (C_CNC_var &times; V_total)</code>
+          </div>
+          <div class="formula-box">
+            <h4>Break-Even Volume Formula</h4>
+            <code>V_BE = ceil((Tooling_$ &minus; F_CNC) / (C_CNC_var &minus; C_MIM_var))</code>
+            <code>V_BE_annual = V_BE / Program_Years</code>
+            <code>Payback_Years = V_BE / Annual_Volume</code>
+            <p style="margin: 6px 0 0; color: #475569; font-size: 0.8rem;">
+              Applies when MIM has higher upfront fixed cost and lower per-part variable cost.
+            </p>
+          </div>
+        </div>
+        <ul class="limitations-list">
+          <li><strong>Indicative Model Only:</strong> Default parameters are editable engineering reference values, not formal factory quotes. Actual tooling and piece prices depend on 3D geometry, cavity count, wall thickness, gating, and alloy grade.</li>
+          <li><strong>Tooling Amortization:</strong> Mold tooling is amortized linearly over <code>Annual Volume &times; Program Life</code>. Tooling maintenance or multi-cavity expansion for very high volumes is not modeled automatically.</li>
+          <li><strong>Secondary Operations:</strong> Heat treatment, precision grinding, lapping, plating, or PVD coating are not added automatically unless included in the optional Secondary Ops fields.</li>
+          <li><strong>Shrinkage &amp; Tolerances:</strong> MIM parts undergo ~15&ndash;20% linear sintering shrinkage; tight post-sintering tolerances (e.g., &plusmn;0.01 mm) typically require secondary CNC machining or grinding.</li>
+          <li><strong>Logistics &amp; Cash Flow:</strong> Freight, duties, inventory holding cost, and time value of money are excluded from this unit-economics comparison.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- Bottom Grid: Verified Capability Benchmarks + Non-Intrusive RFQ CTA -->
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">EPOCH SYMBOL MIM Capability Reference</h2>
+        </div>
+        <ul class="cap-list">
+          <li>
+            <span class="cap-key">Typical MIM Sintered Density</span>
+            <span class="cap-val">&ge; 7.6 g/cm&sup3;</span>
+          </li>
+          <li>
+            <span class="cap-key">Typical As-Sintered Surface Roughness</span>
+            <span class="cap-val">~Ra 1.2 &ndash; Ra 1.6 &mu;m</span>
+          </li>
+          <li>
+            <span class="cap-key">Typical As-Sintered Dimensional Accuracy</span>
+            <span class="cap-val">~&plusmn;0.3% of dimension (per drawing)</span>
+          </li>
+          <li>
+            <span class="cap-key">Inspection Documentation</span>
+            <span class="cap-val">First-article inspection reports available on request</span>
+          </li>
+          <li>
+            <span class="cap-key">Supply Chain Model</span>
+            <span class="cap-val">B2B custom precision metal components via partner manufacturing facilities</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card cta-card">
+        <h3>Need a Drawing-Based DFM &amp; Cost Review?</h3>
+        <p>
+          If your part is near the MIM/CNC break-even zone, share your 3D STEP/IGES and 2D PDF drawings.
+          Our engineering and sourcing team will evaluate moldability, tolerances, secondary machining, and actual tooling/piece pricing.
+        </p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="https://www.epochsymbol.com/contact/" target="_blank" rel="noopener noreferrer">
+            Request a Drawing-Based DFM &amp; Cost Review
+          </a>
+          <button type="button" class="btn btn-secondary" id="btn-copy-rfq">
+            Copy RFQ Parameter Summary
+          </button>
+        </div>
+        <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div>
+        &copy; EPOCH SYMBOL &mdash; Suzhou Epoch Symbol Network Technology Co., Ltd. (Suzhou, Jiangsu, China)
+      </div>
+      <div class="footer-links">
+        <a href="https://www.epochsymbol.com/insights/mim-vs-cnc-machining/" target="_blank" rel="noopener noreferrer">MIM vs CNC Guide</a>
+        <a href="https://www.epochsymbol.com/insights/mim-design-guide/" target="_blank" rel="noopener noreferrer">MIM Design Guide</a>
+        <a href="https://www.epochsymbol.com/contact/" target="_blank" rel="noopener noreferrer">Contact Engineering</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="calculator.js"></script>
+</body>
+</html>

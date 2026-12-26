@@ -1,0 +1,89 @@
+MIM Engineering Resources — Dual License
+=========================================
+
+Copyright (c) 2026 EPOCH SYMBOL
+(Suzhou Epoch Symbol Network Technology Co., Ltd.)
+
+This repository is dual-licensed. The license that applies depends on the
+type of material, as described below.
+
+1. Documentation, guides, checklists, and templates — CC BY 4.0
+----------------------------------------------------------------
+Unless a file states otherwise, the written engineering content in this
+repository is licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0).
+
+This includes:
+  - README.md files
+  - guides/
+  - checklists/
+  - templates/
+  - diagrams/
+  - examples/
+  - references/
+  - Markdown documentation that accompanies the calculators
+    (for example, calculators/README.md and
+    calculators/mim-vs-cnc/README.md)
+
+You may share and adapt this documentation for any purpose, including
+commercial use, provided that you give appropriate credit to EPOCH SYMBOL,
+link to the license, and indicate if changes were made.
+
+License summary and deed:
+  https://creativecommons.org/licenses/by/4.0/
+
+Full legal code:
+  https://creativecommons.org/licenses/by/4.0/legalcode
+
+The CC BY 4.0 summary used for this repository is also stored in:
+  LICENSE-DOCS-CC-BY-4.0.txt
+
+Suggested attribution:
+  "MIM Engineering Resources" by EPOCH SYMBOL
+  (https://www.epochsymbol.com/), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/).
+
+2. Calculator source code — MIT License
+---------------------------------------
+Source code under calculators/ is licensed under the MIT License,
+Copyright (c) 2026 EPOCH SYMBOL.
+
+This includes the HTML, CSS, and JavaScript files of the engineering
+calculators, including:
+  - calculators/mim-vs-cnc/index.html
+  - calculators/mim-vs-cnc/styles.css
+  - calculators/mim-vs-cnc/calculator.js
+  - calculators/mim-vs-cnc/test-calculator.js
+
+The full MIT License text is stored in:
+  LICENSE-CODE-MIT.txt
+
+Markdown files inside calculators/ remain documentation and are covered
+by CC BY 4.0, as stated in section 1.
+
+3. Trademarks
+-------------
+The names "EPOCH SYMBOL", "Epoch Symbol", and "Suzhou Epoch Symbol
+Network Technology Co., Ltd.", together with associated logos and brand
+identifiers, are trademarks or trade names of their owner.
+
+Neither CC BY 4.0 nor the MIT License grants any right to use these
+trademarks, logos, or trade names, except as required for reasonable
+attribution of the licensed material. Attribution must not suggest that
+EPOCH SYMBOL endorses you, your organization, or your use of the material.
+
+4. Engineering disclaimer
+-------------------------
+The guides, checklists, templates, and calculators in this repository are
+general engineering references for preliminary evaluation only. They are
+not guaranteed tolerances, material certifications, production approvals,
+or binding quotations.
+
+Default calculator values are editable demonstration parameters. Actual
+tooling cost, piece price, density, surface finish, and dimensional
+results depend on the drawing, alloy, tooling design, and process route,
+and must be confirmed for the specific part before production tooling is
+released.
+
+The material is provided "as is", without warranty of any kind, to the
+extent permitted by the applicable license.
