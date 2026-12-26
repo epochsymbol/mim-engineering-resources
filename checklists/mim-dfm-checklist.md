@@ -1,5 +1,7 @@
 # MIM Design for Manufacturing (DFM) Checklist
 
+**Last updated:** 2026-12-26 | **Interactive web tool:** [epochsymbol.com/tools/mim-design-checklist/](https://www.epochsymbol.com/tools/mim-design-checklist/) | **Sources:** [`references/standards-and-sources.md`](../references/standards-and-sources.md)
+
 Use this pre-tooling engineering checklist to audit a 3D CAD model and 2D drawing **before** requesting final MIM tooling quotations or cutting steel. Catching geometry, sintering, or tolerance conflicts at the CAD stage is fast and inexpensive; fixing them after mold sampling is not.
 
 *Reference guide: [MIM Design Guide](../guides/mim-design-guide.md) | Live article: [epochsymbol.com/insights/mim-design-guide/](https://www.epochsymbol.com/insights/mim-design-guide/)*
@@ -67,8 +69,8 @@ Use this pre-tooling engineering checklist to audit a 3D CAD model and 2D drawin
 
 ## 7. Material, Heat Treatment & Quality Scope
 
-- [ ] **Standard MIM alloy selected:** Target alloy corresponds to an established MIM material grade (e.g., per MPIF Standard 35, ISO 22068, or ASTM B883) such as 316L, 17-4PH, Fe-2Ni, Fe-8Ni, or 42CrMo4—or target mechanical/corrosion requirements are stated so an equivalent grade can be recommended.
-- [ ] **Density and mechanical expectations aligned:** Typical MIM sintered density (`≥ 7.6 g/cm³` baseline) and heat-treatment state (as-sintered vs. H900/quench-and-temper) match functional load requirements.
+- [ ] **Standard MIM alloy selected:** Target alloy corresponds to an established MIM material grade (referenced in [MPIF Standard 35 (2025)](https://www.mimaweb.org/MPIFStandard35.aspx), [ASTM B883-24](https://store.astm.org/b0883-24.html), or [ISO 22068:2012](https://www.iso.org/ics/77.160/x/)) such as 316L, 17-4PH, Fe-2Ni, Fe-8Ni, or 42CrMo4—or target mechanical/corrosion requirements are stated so an equivalent grade can be recommended. *(Mechanical property targets are alloy- and heat-treatment-specific; confirm test certificates per PO.)*
+- [ ] **Density and mechanical expectations aligned:** Typical ferrous/stainless MIM sintered density (`≥ 7.6 g/cm³`, **EPOCH SYMBOL verified baseline** in as-sintered condition) and heat-treatment state (as-sintered vs. H900/quench-and-temper) match functional load requirements.
 - [ ] **Post-processing compatibility checked:** Planned surface treatments (e.g., plating, passivation, PVD, heat treatment) are compatible with the chosen alloy and sintered density.
 - [ ] **Inspection & documentation scope defined:** Required inspection deliverables (such as dimensional reports or First-Article Inspection [FAI] reports, available on request) and sampling quantities are stated up front.
 

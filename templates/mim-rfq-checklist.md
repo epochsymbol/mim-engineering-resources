@@ -16,7 +16,7 @@ Incomplete Requests for Quotation (RFQs) are the #1 cause of slow turnaround, co
 ### 2. Material & Post-Processing
 - [ ] **Target Alloy Grade:** Specific grade (e.g., 316L, 17-4PH, Fe-2Ni, Fe-8Ni, 42CrMo4) or functional requirements (hardness, tensile strength, corrosion resistance, magnetic behavior) if open to standard MIM equivalents (MPIF Standard 35 / ISO 22068 / ASTM B883).
 - [ ] **Heat Treatment:** As-sintered, solution-annealed, H900 precipitation-hardened, quench-and-temper, or case-hardened (with target hardness range, e.g., HRC).
-- [ ] **Surface Finish & Coating:** As-sintered (`~Ra 1.2 – 1.6 µm` typical baseline for MIM) or post-processed (tumbling/deburring, blasting, polishing, passivation, plating, PVD, black oxide).
+- [ ] **Surface Finish & Coating:** As-sintered (`~Ra 1.2 – 1.6 µm`, **EPOCH SYMBOL verified baseline** for ferrous/stainless MIM) or post-processed (tumbling/deburring, blasting, polishing, passivation, plating, PVD, black oxide).
 
 ### 3. Tolerances & Functional Priorities
 - [ ] **Critical-to-Function (CTQ) Dimensions:** Clearly highlighted so the supplier knows which features can run as-sintered (`~±0.3%` preliminary reference, confirmed per drawing) and which need secondary sizing, CNC machining, or grinding.
@@ -97,7 +97,7 @@ Best regards,
 
 ## Submitting an RFQ to EPOCH SYMBOL
 
-EPOCH SYMBOL coordinates custom MIM, press-and-sinter powder metallurgy (PM), and secondary CNC machining through our partner manufacturing base in Suzhou, China. We work from your 2D and 3D drawings and provide pre-tooling DFM feedback before you commit to a mold.
+EPOCH SYMBOL coordinates custom MIM, press-and-sinter powder metallurgy (PM), and secondary CNC machining through our partner manufacturing facilities in Suzhou, China. We work from your 2D and 3D drawings and provide pre-tooling DFM feedback before you commit to a mold.
 
 - **Contact & RFQ Page:** [https://www.epochsymbol.com/contact/](https://www.epochsymbol.com/contact/)
 - **Direct Email:** `info@epochsymbol.com`

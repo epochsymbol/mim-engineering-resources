@@ -1,5 +1,7 @@
 # MIM vs. CNC Machining: Engineering & Cost Comparison Guide
 
+**Last updated:** 2026-12-26 | **Interactive calculator:** [epochsymbol.com/tools/mim-vs-cnc-cost-calculator/](https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/) | **Sources:** [`references/standards-and-sources.md`](../references/standards-and-sources.md)
+
 Choosing between **Metal Injection Molding (MIM)** and **CNC machining** is rarely just a unit-price question. It is a trade-off between upfront tooling investment, part geometry complexity, tolerance strategy, lead time, and total production volume. In many industrial programs, the optimal answer is not strictly one or the other—it is a **hybrid MIM + selective CNC** workflow.
 
 *Companion article: [MIM vs. CNC Machining on epochsymbol.com](https://www.epochsymbol.com/insights/mim-vs-cnc-machining/)*
@@ -8,7 +10,7 @@ Choosing between **Metal Injection Molding (MIM)** and **CNC machining** is rare
 
 ## 1. Core Process Difference
 
-- **Metal Injection Molding (MIM):** Near-net-shape forming process. Fine metal powder mixed with binder is injected into a dedicated steel mold, debound, and sintered at high temperature into a dense metal part (typical density `≥ 7.6 g/cm³`). Most of the fixed cost sits in the **mold**, paid once; per-part cost is low once running.
+- **Metal Injection Molding (MIM):** Near-net-shape forming process. Fine metal powder mixed with binder is injected into a dedicated steel mold, debound, and sintered at high temperature into a dense metal part (**EPOCH SYMBOL verified baseline** density `≥ 7.6 g/cm³` for ferrous/stainless MIM alloys in as-sintered condition). Most of the fixed cost sits in the **mold**, paid once; per-part cost is low once running.
 - **CNC Machining:** Subtractive process. Cutting tools remove material from solid bar stock, plate, or forged blanks. No part-specific mold is needed, so upfront NRE is low (programming + fixtures), but **machine cycle time and material scrap** are paid on every single part.
 
 ---
@@ -101,3 +103,13 @@ A common, low-risk engineering roadmap for overseas OEM programs:
 - [MIM RFQ Checklist & Template](../templates/mim-rfq-checklist.md)
 - [Powder Metallurgy vs. MIM (epochsymbol.com)](https://www.epochsymbol.com/insights/powder-metallurgy-vs-mim/)
 - [Request a MIM vs. CNC Feasibility Review](https://www.epochsymbol.com/contact/)
+
+
+---
+
+## Cost Curve, Interactive Calculator & Sources
+
+- **Illustrative Cost Curve:** [Diagram 06: MIM vs. CNC Cost Curve](../diagrams/06-mim-vs-cnc-cost-curve.svg) *(editable demonstration parameters only—not a formal quotation or factory cost)*
+- **Step-by-Step Numerical Example:** [Illustrative Gear MIM vs. CNC Cost & Cash Flow Walkthrough](../examples/illustrative-gear-mim-vs-cnc-cost.md)
+- **Interactive Tool:** [`calculators/mim-vs-cnc/`](../calculators/mim-vs-cnc/) | Live web version: [epochsymbol.com/tools/mim-vs-cnc-cost-calculator/](https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/)
+- **Verified Sources & Parameter Traceability:** [`references/standards-and-sources.md`](../references/standards-and-sources.md)

@@ -1,5 +1,7 @@
 # Metal Injection Molding (MIM) Design Guide
 
+**Last updated:** 2026-12-26 | **Parameter & source index:** [`references/standards-and-sources.md`](../references/standards-and-sources.md)
+
 A practical engineering reference for designing small, complex precision metal parts for **Metal Injection Molding (MIM)**. This guide focuses on geometry decisions that directly affect feedstock flow, mold release, debinding integrity, sintering distortion, and total manufacturing cost.
 
 *Companion article: [MIM Design Guide on epochsymbol.com](https://www.epochsymbol.com/insights/mim-design-guide/)*
@@ -94,7 +96,7 @@ Specifying unnecessarily tight tolerances on every dimension is one of the faste
 
 - **As-sintered dimensional accuracy (EPOCH SYMBOL baseline):** Approximately `±0.3%` of the nominal dimension is a practical starting point for initial evaluation (for example, `±0.06 mm` on a `20 mm` nominal feature). This is a preliminary reference and must be confirmed per drawing and feature type.
 - **Small dimensions:** On very small features (e.g., under ~5–10 mm), absolute tolerance floors apply rather than pure percentage scaling; confirm minimum practical tolerance bands during DFM review.
-- **As-sintered surface roughness (EPOCH SYMBOL baseline):** Typically `~Ra 1.2 – 1.6 µm`.
+- **As-sintered surface roughness (EPOCH SYMBOL verified baseline):** Typically `~Ra 1.2 – 1.6 µm` on as-sintered ferrous/stainless MIM surfaces prior to tumbling, polishing, or coating *(consistent with MIMA's ~32 rms as-sintered class per [MIMA Designing with MIM](https://www.mimaweb.org/DesignCenter/DesigningwithMIM.aspx))*.
 - **When tighter tolerances are required:** Clearly distinguish **critical-to-function (CTQ)** dimensions from general non-critical dimensions on the 2D drawing. Critical bores, mating widths, or flatness callouts can be held tighter via post-sintering **coining/sizing, CNC machining, reaming, or grinding**.
 
 For a deeper look at sintered tolerances, see [Powder Metallurgy Tolerances](https://www.epochsymbol.com/insights/powder-metallurgy-tolerances/).
@@ -137,3 +139,11 @@ MIM is generally worth evaluating when your part meets **most** of these criteri
 - Run your CAD model through the [MIM DFM Checklist](../checklists/mim-dfm-checklist.md) before requesting tooling quotes.
 - Compare process economics in [MIM vs. CNC Machining](./mim-vs-cnc.md).
 - Prepare your quotation package using the [MIM RFQ Checklist & Template](../templates/mim-rfq-checklist.md).
+
+
+---
+
+## Supporting Diagrams & Verified References
+
+- **Engineering Diagrams:** [Wall Thickness](../diagrams/01-uniform-vs-nonuniform-wall-thickness.svg) | [Fillets vs. Sharp Corners](../diagrams/02-fillets-vs-sharp-corners.svg) | [Draft & Ejection](../diagrams/03-mim-draft-and-ejection-direction.svg) | [Sintering Support](../diagrams/04-sintering-support-methods.svg) | [Cross-Holes & Undercuts](../diagrams/05-cross-holes-and-undercuts.svg)
+- **Standards & Parameter Traceability:** [`references/standards-and-sources.md`](../references/standards-and-sources.md) (MPIF Standard 35 [2025], ASTM B883-24, ISO 22068:2012, MIMA, EPMA)

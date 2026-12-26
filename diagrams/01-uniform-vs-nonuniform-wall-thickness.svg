@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title01 desc01">
+  <title id="title01">Uniform vs. Non-Uniform Wall Thickness in MIM Design</title>
+  <desc id="desc01">Comparison between a non-uniform thick MIM boss causing debinding and sintering sink risk versus a cored-out uniform 1 to 4 mm wall design.</desc>
+  <defs>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+    <marker id="dimArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 2 L 10 5 L 0 8 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="520" fill="#F8FAFC"/>
+  <rect x="16" y="16" width="928" height="488" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="16" y="16" width="928" height="64" rx="8" fill="#0F172A"/>
+  <rect x="16" y="64" width="928" height="16" fill="#0F172A"/>
+  <text x="40" y="45" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">01. Uniform vs. Non-Uniform Wall Thickness (MIM DFM)</text>
+  <text x="40" y="67" font-family="Inter, Arial, sans-serif" font-size="13" fill="#CBD5E1">Preliminary wall range: 1.0–4.0 mm (subject to DFM review) | Core out heavy masses to prevent voids, sink, and distortion</text>
+
+  <!-- Left Panel: Avoid -->
+  <rect x="36" y="100" width="432" height="356" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="36" y="100" width="432" height="36" rx="6" fill="#DC2626"/>
+  <text x="54" y="123" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">AVOID: Abrupt Thick-to-Thin Transition</text>
+
+  <!-- Non-uniform part cross-section -->
+  <path d="M 96 290 L 96 245 L 188 245 L 188 175 L 312 175 L 312 245 L 404 245 L 404 290 Z" fill="#94A3B8" stroke="#1E293B" stroke-width="2.5"/>
+  <!-- Internal void & sink mark -->
+  <ellipse cx="250" cy="232" rx="22" ry="13" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M 225 175 Q 250 186 275 175" fill="none" stroke="#DC2626" stroke-width="2.5"/>
+
+  <!-- Callouts Left -->
+  <line x1="250" y1="154" x2="250" y2="173" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <text x="250" y="149" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#991B1B">Sink mark / differential shrinkage</text>
+
+  <line x1="335" y1="220" x2="275" y2="230" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <text x="340" y="218" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#991B1B">Internal void</text>
+  <text x="340" y="233" font-family="Inter, Arial, sans-serif" font-size="11" fill="#7F1D1D">&amp; slow debinding</text>
+
+  <!-- Dimensions Left -->
+  <line x1="76" y1="245" x2="76" y2="290" stroke="#334155" stroke-width="1.4" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>
+  <text x="68" y="272" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E293B">2.0 mm</text>
+  <line x1="172" y1="175" x2="172" y2="290" stroke="#334155" stroke-width="1.4" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>
+  <text x="165" y="220" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#991B1B">7.5 mm</text>
+  <text x="165" y="235" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="11" fill="#991B1B">(3.75x)</text>
+
+  <!-- Summary bullets Left -->
+  <text x="54" y="340" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7F1D1D">Failure modes:</text>
+  <text x="54" y="362" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Binder removal lags in thick core, risking blistering/cracking</text>
+  <text x="54" y="382" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Non-uniform ~15–20% sintering shrinkage warps adjacent walls</text>
+  <text x="54" y="402" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Higher feedstock mass increases molding cycle and part cost</text>
+
+  <!-- Right Panel: Recommended -->
+  <rect x="492" y="100" width="432" height="356" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.5"/>
+  <rect x="492" y="100" width="432" height="36" rx="6" fill="#0F766E"/>
+  <text x="510" y="123" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">RECOMMENDED: Cored-Out Uniform Wall</text>
+
+  <!-- Uniform cored-out part cross-section -->
+  <path d="M 552 290 L 552 248 L 636 248 Q 644 248 644 240 L 644 175 L 768 175 L 768 240 Q 768 248 776 248 L 860 248 L 860 290 L 740 290 L 740 207 Q 740 201 734 201 L 678 201 Q 672 201 672 207 L 672 290 Z" fill="#64748B" stroke="#0F172A" stroke-width="2.5"/>
+  <!-- Core-out cavity label -->
+  <text x="706" y="250" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F766E">Cored-Out</text>
+  <text x="706" y="266" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#115E59">Pocket</text>
+
+  <!-- Dimensions Right -->
+  <line x1="532" y1="248" x2="532" y2="290" stroke="#0F766E" stroke-width="1.5" marker-start="url(#arrowTeal)" marker-end="url(#arrowTeal)"/>
+  <text x="525" y="273" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F766E">2.2 mm</text>
+
+  <line x1="706" y1="175" x2="706" y2="201" stroke="#0F766E" stroke-width="1.5" marker-start="url(#arrowTeal)" marker-end="url(#arrowTeal)"/>
+  <text x="706" y="164" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F766E">Uniform ~2.2 mm wall</text>
+
+  <line x1="806" y1="226" x2="774" y2="244" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arrowTeal)"/>
+  <text x="810" y="220" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F766E">Filleted</text>
+  <text x="810" y="234" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#115E59">transition</text>
+
+  <!-- Summary bullets Right -->
+  <text x="510" y="340" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#115E59">Engineering benefits:</text>
+  <text x="510" y="362" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Uniform debinding rate and predictable isotropic shrinkage</text>
+  <text x="510" y="382" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Reinforcing ribs kept ~50–70% of nominal wall for stiffness</text>
+  <text x="510" y="402" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Lower feedstock weight and shorter furnace debinding cycle</text>
+
+  <!-- Footer -->
+  <text x="36" y="486" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#64748B">EPOCH SYMBOL (epochsymbol.com) | License: CC BY 4.0 | Preliminary engineering illustration — confirm wall limits per alloy &amp; 2D/3D DFM review.</text>
+</svg>

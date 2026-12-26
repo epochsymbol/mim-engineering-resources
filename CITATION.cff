@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you reference these MIM engineering guides, diagrams, checklists, or calculators in technical documentation or publications, please cite this repository as below."
+type: software
+title: "EPOCH SYMBOL MIM Engineering Resources"
+version: "0.2.0"
+date-released: "2026-12-26"
+url: "https://www.epochsymbol.com/"
+repository-code: "https://github.com/epochsymbol/mim-engineering-resources"
+abstract: "Open engineering guides, Design for Manufacturing (DFM) checklists, editable SVG schematics, illustrative walkthroughs, RFQ templates, and browser-based engineering tools for Metal Injection Molding (MIM) and precision sintered metal components."
+authors:
+  - name: "EPOCH SYMBOL (Suzhou Epoch Symbol Network Technology Co., Ltd.)"
+    city: "Suzhou"
+    region: "Jiangsu"
+    country: "CN"
+    website: "https://www.epochsymbol.com/"
+    email: "info@epochsymbol.com"
+keywords:
+  - metal-injection-molding
+  - mim
+  - powder-metallurgy
+  - dfm
+  - design-for-manufacturing
+  - mechanical-engineering
+  - manufacturing-cost-estimation
+  - precision-metal-components
+license:
+  - CC-BY-4.0
+  - MIT

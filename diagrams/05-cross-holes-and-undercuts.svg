@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title05 desc05">
+  <title id="title05">Cross-Holes, Undercuts, and Side-Action Tooling Trade-Offs in MIM</title>
+  <desc id="desc05">Comparison of mold-axis aligned holes versus cross-holes and undercuts requiring side-action slides or selective secondary CNC machining.</desc>
+  <defs>
+    <marker id="arrowBlue5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arrowAmber5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+    </marker>
+    <marker id="arrowTeal5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="520" fill="#F8FAFC"/>
+  <rect x="16" y="16" width="928" height="488" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <rect x="16" y="16" width="928" height="64" rx="8" fill="#0F172A"/>
+  <rect x="16" y="64" width="928" height="16" fill="#0F172A"/>
+  <text x="40" y="45" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">05. Cross-Holes, Undercuts &amp; Side-Action Tooling Strategy</text>
+  <text x="40" y="67" font-family="Inter, Arial, sans-serif" font-size="13" fill="#CBD5E1">Align holes with mold pull when possible; evaluate side-action slides vs. secondary CNC machining for total landed cost</text>
+
+  <!-- Left Panel: Straight Pull -->
+  <rect x="36" y="100" width="432" height="356" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.5"/>
+  <rect x="36" y="100" width="432" height="36" rx="6" fill="#0F766E"/>
+  <text x="54" y="123" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">LOWEST TOOLING COST: Pull-Axis Aligned Features</text>
+
+  <!-- Pull direction arrow -->
+  <line x1="252" y1="152" x2="252" y2="180" stroke="#0F766E" stroke-width="2.2" marker-start="url(#arrowTeal5)" marker-end="url(#arrowTeal5)"/>
+  <text x="266" y="170" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F766E">Main Mold Pull Axis</text>
+
+  <!-- Part with vertical holes (no slides needed) -->
+  <rect x="128" y="196" width="248" height="110" rx="6" fill="#64748B" stroke="#0F172A" stroke-width="2.5"/>
+  <!-- Two vertical through-holes -->
+  <rect x="172" y="196" width="38" height="110" fill="#F0FDFA" stroke="#0F172A" stroke-width="2"/>
+  <rect x="294" y="196" width="38" height="110" fill="#F0FDFA" stroke="#0F172A" stroke-width="2"/>
+  <!-- Core pin dashed lines -->
+  <line x1="191" y1="184" x2="191" y2="318" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="313" y1="184" x2="313" y2="318" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <text x="54" y="348" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#115E59">Why engineers prefer pull-axis features:</text>
+  <text x="54" y="370" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Simple two-plate mold — no mechanical slides or lifters</text>
+  <text x="54" y="390" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Lower upfront tooling NRE and faster mold lead time</text>
+  <text x="54" y="410" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Higher multi-cavity density and lower maintenance</text>
+
+  <!-- Right Panel: Cross-hole & Undercut -->
+  <rect x="492" y="100" width="432" height="356" rx="6" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+  <rect x="492" y="100" width="432" height="36" rx="6" fill="#B45309"/>
+  <text x="510" y="123" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">SIDE-ACTION / HYBRID: Cross-Holes &amp; Undercuts</text>
+
+  <!-- Main pull arrow -->
+  <line x1="708" y1="150" x2="708" y2="176" stroke="#1D4ED8" stroke-width="2" marker-start="url(#arrowBlue5)" marker-end="url(#arrowBlue5)"/>
+  <text x="720" y="167" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1D4ED8">Main Pull</text>
+
+  <!-- Part with cross-hole and external undercut groove -->
+  <path d="M 604 196 L 812 196 L 812 224 L 792 224 L 792 254 L 812 254 L 812 306 L 604 306 Z" fill="#64748B" stroke="#0F172A" stroke-width="2.5"/>
+  <!-- Cross-hole -->
+  <rect x="604" y="232" width="128" height="28" fill="#FFFBEB" stroke="#0F172A" stroke-width="2"/>
+  <!-- Side-action slide pin from left -->
+  <rect x="524" y="234" width="80" height="24" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/>
+  <line x1="560" y1="220" x2="526" y2="220" stroke="#B45309" stroke-width="2" marker-end="url(#arrowAmber5)"/>
+  <text x="510" y="210" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400E">Side-Action Slide</text>
+
+  <!-- Undercut callout right -->
+  <line x1="858" y1="239" x2="806" y2="239" stroke="#B45309" stroke-width="2" marker-end="url(#arrowAmber5)"/>
+  <text x="862" y="235" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400E">Side</text>
+  <text x="862" y="250" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400E">Undercut</text>
+
+  <text x="510" y="348" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#92400E">Decision rule (MIM Slide vs. Secondary CNC):</text>
+  <text x="510" y="370" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• High volume + standard tolerance (±0.3%): mold with side slide</text>
+  <text x="510" y="390" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">• Low volume, tiny cross-hole, or tight CTQ bore (±0.01–0.02 mm):</text>
+  <text x="510" y="408" font-family="Inter, Arial, sans-serif" font-size="12" fill="#334155">  mold solid and drill/ream post-sintering (hybrid MIM + CNC)</text>
+
+  <text x="36" y="486" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#64748B">EPOCH SYMBOL (epochsymbol.com) | License: CC BY 4.0 | Evaluate side-action tooling cost vs. secondary machining per annual volume.</text>
+</svg>

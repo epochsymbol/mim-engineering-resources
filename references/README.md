@@ -1,11 +1,15 @@
-# Authoritative Industry Standards & References *(Planned)*
+# Standards & Authoritative References
 
-This directory will maintain a curated index of publicly recognized powder metallurgy and Metal Injection Molding (MIM) standards, handbooks, and technical bodies:
+**Last updated:** 2026-12-26
 
-- **MPIF Standard 35** — *Materials Standards for Metal Injection Molded Parts* & *Materials Standards for PM Structural Parts* (Metal Powder Industries Federation)
-- **ISO 22068** — *Sintered metal injection moulded materials — Specifications*
-- **ASTM B883** — *Standard Specification for Metal Injection Molded (MIM) Materials*
-- **EPMA** — European Powder Metallurgy Association ([epma.com](https://www.epma.com/))
-- **MIMA** — Metal Injection Molding Association (part of MPIF)
+This directory catalogs the public standards bodies, industry associations, and verified reference pages used to ground the technical guidelines in this repository.
 
-*Note: Copyrighted standard texts are never redistributed here; only public standard designations, scopes, and official source links are indexed.*
+## Contents
+
+- **[Standards & Verified Technical Sources (`standards-and-sources.md`)](./standards-and-sources.md)** — Full index of live-verified URLs for MPIF, MIMA, ISO/TC 119 (ISO 22068), ASTM B883-24, EPMA, PIM International, Metal Powder Technology, and EPOCH SYMBOL technical guides, plus a parameter-by-parameter traceability matrix distinguishing **EPOCH SYMBOL verified capability baselines** from **general industry reference ranges**.
+
+## Source & Citation Policy
+
+1. **No vague citations:** Specific numerical guidance (density, roughness, shrinkage, tolerances, wall thickness, mechanical properties, and cost models) must cite an applicable material/condition and a real, accessible source page—never a generic standard name without context.
+2. **Paywall transparency:** Official standards documents (such as MPIF Standard 35, ASTM B883-24, and ISO 22068:2012) are copyrighted publications sold by their respective standards organizations. Where full specification PDFs are paywalled, this repository links to the **official publicly accessible catalog or overview page** and clearly marks the full standard text as purchase-required.
+3. **Baseline vs. industry reference separation:** Only parameters confirmed against EPOCH SYMBOL's partner manufacturing facility inputs are labeled as **EPOCH SYMBOL verified capability baselines**. General industry design rules of thumb are explicitly marked as *general industry reference (not a confirmed factory commitment)* and must always be confirmed per 2D/3D drawing during pre-tooling DFM review.
