@@ -35,7 +35,7 @@ To prevent future operating expenses from artificially shortening tooling paybac
 | :---: | :--- | :---: | :--- |
 | **1** | **Total Program Cost (3 yrs)** | MIM: **`$145,671.05`**<br>CNC: **`$672,135.00`** | Total program savings = **`$526,463.95`** (`78.3%`) |
 | **2** | **Effective Unit Cost** | MIM: **`$1.94/pc`**<br>CNC: **`$8.96/pc`** | Includes amortized tooling/NRE and annual CNC setup |
-| **3** | **Program Break-Even Volume** | **`2,851 pcs`** | Cumulative volume where MIM recovers Net Upfront Capex |
+| **3** | **Program Break-Even Volume** | **`2,293 pcs`** | `ceil(($22,000 − $1,200 − 3×4×$350) / ($8.8898 − $1.6489))` under fixed 3-yr / 4-batch/yr assumptions (invariant to annual demand) |
 | **4** | **Tooling Payback Period (Actual Timing)** | **`0.1140 years`** (~1.37 months) | Strictly independent of program duration (`1/3/5/10 yrs` all yield `0.1140 yrs`) |
 | **5** | **Annual Operating Cost Savings** | **`$182,421.32/yr`** | Recurring unit-cost savings + avoided annual CNC batch setups |
 | **6** | **Cumulative Net Cash Flow (Year 3)** | **`+$526,463.95`** | Reconciles exactly with `TC_CNC − TC_MIM` |

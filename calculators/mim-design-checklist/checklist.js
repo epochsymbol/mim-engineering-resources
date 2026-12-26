@@ -209,7 +209,7 @@
       notes: {
         "wall-range": "Sample note: 6.5 mm hub section — evaluate coring.",
         "holes-cross": "Sample note: radial cross-hole needs a slide or post-sinter drilling.",
-        "tol-as-sintered": "Sample note: bore tolerance tighter than as-sintered baseline."
+        "tol-as-sintered": "Sample note: bore tolerance tighter than as-sintered preliminary reference."
       }
     }
   };
@@ -701,7 +701,7 @@
       });
       lines.push("");
     });
-    lines.push("## Reference Baselines");
+    lines.push("## Preliminary Engineering Reference Data");
     lines.push("- Preliminary wall thickness range: 1–4 mm (pending DFM review)");
     lines.push("- MIM typical sintered density: ≥7.6 g/cm³; typical as-sintered surface roughness: about Ra1.2–Ra1.6");
     lines.push("- As-sintered dimensional tolerance: about ±0.3% of the dimension (confirmed per drawing)");

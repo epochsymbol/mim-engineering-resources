@@ -250,43 +250,47 @@
     // --- Independent Financial Metrics ---
     // Metric 1: Total Program Cost -> mimTotalProgramCost, cncTotalProgramCost
     // Metric 2: All-In Unit Cost   -> mimUnitCost, cncUnitCost
-    // Metric 3: Full-Lifecycle Break-Even Volume (using ONLY t=0 net upfront capex vs recurring unit delta)
-    var netUpfrontCapex = inp.mimToolingCost - inp.cncNreFixtureCost; // t=0 capital delta ONLY (never future setups!)
-    var recurringUnitDelta = cncRecurringPerPart - mimVariablePerPart; // positive means MIM has lower recurring cost/pc
+    // Metric 3: Full-Lifecycle Project Break-Even Total Volume (fixed programYears & cncBatchesPerYear)
+    // V_BE = (MIM_Tooling - CNC_Fixture_NRE - Program_Years * Batches/yr * Setup/batch) / (C_CNC_var - C_MIM_var)
+    // Uses PURE per-unit variable cost delta (never amortizes fixed annual batch setups into unit variable cost).
+    var netUpfrontCapex = inp.mimToolingCost - inp.cncNreFixtureCost; // t=0 capital delta ONLY (for Payback & Cash Flow)
+    var recurringUnitDelta = cncRecurringPerPart - mimVariablePerPart; // informational at current annualVolume
+    var fixedDelta = inp.mimToolingCost - cncFixedTotal; // MIM_Tooling - (CNC_Fixture_NRE + Program_Years * Batches/yr * Setup/batch)
+    var varDelta = cncVariablePerPart - mimVariablePerPart; // PURE per-unit variable cost delta (>0 means MIM has lower variable cost/pc)
 
     var breakEvenStatus;
     var breakEvenTotalVolume = null;
     var breakEvenAnnualVolume = null;
 
-    if (Math.abs(recurringUnitDelta) < 1e-9) {
-      if (netUpfrontCapex < -0.01) {
+    if (Math.abs(varDelta) < 1e-9) {
+      if (fixedDelta < -1e-6) {
         breakEvenStatus = "mim_always";
         breakEvenTotalVolume = 0;
         breakEvenAnnualVolume = 0;
-      } else if (netUpfrontCapex > 0.01) {
+      } else if (fixedDelta > 1e-6) {
         breakEvenStatus = "cnc_always";
       } else {
         breakEvenStatus = "tie_always";
         breakEvenTotalVolume = 0;
         breakEvenAnnualVolume = 0;
       }
-    } else if (recurringUnitDelta > 0) {
-      if (netUpfrontCapex <= 0) {
+    } else if (varDelta > 0) {
+      if (fixedDelta <= 0) {
         breakEvenStatus = "mim_always";
         breakEvenTotalVolume = 0;
         breakEvenAnnualVolume = 0;
       } else {
         breakEvenStatus = "mim_above_breakeven";
-        breakEvenTotalVolume = Math.ceil(netUpfrontCapex / recurringUnitDelta);
+        breakEvenTotalVolume = Math.ceil(fixedDelta / varDelta);
         breakEvenAnnualVolume = breakEvenTotalVolume / inp.programYears;
       }
     } else {
-      // CNC has lower recurring unit cost (recurringUnitDelta < 0)
-      if (netUpfrontCapex >= 0) {
+      // CNC has lower pure per-unit variable cost (varDelta < 0)
+      if (fixedDelta >= 0) {
         breakEvenStatus = "cnc_always";
       } else {
         breakEvenStatus = "cnc_above_breakeven";
-        breakEvenTotalVolume = Math.ceil(netUpfrontCapex / recurringUnitDelta);
+        breakEvenTotalVolume = Math.ceil(fixedDelta / varDelta);
         breakEvenAnnualVolume = breakEvenTotalVolume / inp.programYears;
       }
     }
@@ -406,14 +410,15 @@
       });
     }
 
-    // --- Chart Curve Series (time-consistent: t=0 NRE + recurring per-part cost) ---
+    // --- Chart Curve Series (program total-cost model: fixed program costs + pure variable cost/pc) ---
+    // Ensures TC_MIM(V) and TC_CNC(V) match Total Program Cost at V_total and intersect at exact V_BE.
     var chartSeries = buildCurveSeries(inp, {
       totalVolume: totalVolume,
       breakEvenTotalVolume: breakEvenTotalVolume,
-      mimUpfront: inp.mimToolingCost,
-      mimRecurringPerPart: mimVariablePerPart,
-      cncUpfront: inp.cncNreFixtureCost,
-      cncRecurringPerPart: cncRecurringPerPart
+      mimFixedTotal: mimFixedTotal,
+      mimVariablePerPart: mimVariablePerPart,
+      cncFixedTotal: cncFixedTotal,
+      cncVariablePerPart: cncVariablePerPart
     });
 
     return {
@@ -460,6 +465,8 @@
           unitSavings: unitSavings,
           savingsPct: savingsPct,
           netUpfrontCapex: netUpfrontCapex,
+          fixedDelta: fixedDelta,
+          varDelta: varDelta,
           recurringUnitDelta: recurringUnitDelta,
           annualSavings: annualSavings,
           breakEvenStatus: breakEvenStatus,
@@ -511,8 +518,8 @@
     var points = [];
     for (var j = 0; j < vols.length; j++) {
       var vol = vols[j];
-      var mimTotal = m.mimUpfront + m.mimRecurringPerPart * vol;
-      var cncTotal = m.cncUpfront + m.cncRecurringPerPart * vol;
+      var mimTotal = m.mimFixedTotal + m.mimVariablePerPart * vol;
+      var cncTotal = m.cncFixedTotal + m.cncVariablePerPart * vol;
       points.push({
         volume: vol,
         mimUnit: mimTotal / vol,
@@ -607,8 +614,8 @@
       "- [6] Cumulative Net Cash Flow (MIM vs CNC):"
     ].concat(cfLines).concat([
       "",
-      "Timing Assumption: Upfront t=0 capital includes only MIM mold tooling (" + fmtCurrency(res.mim.upfrontCapex, 0) + ") vs CNC fixture NRE (" + fmtCurrency(res.cnc.upfrontCapex, 0) + ").",
-      "CNC batch setup costs (" + fmtCurrency(res.cnc.annualSetup, 0) + "/yr) are accrued during each production year, never prepaid at t=0.",
+      "Break-Even Formula (fixed program life & annual batch count): V_BE = ceil((MIM_Tooling - CNC_Fixture_NRE - Program_Setups) / (C_CNC_var - C_MIM_var)), independent of annual demand.",
+      "Payback & Cash-Flow Timing: Upfront t=0 capital includes only MIM mold tooling (" + fmtCurrency(res.mim.upfrontCapex, 0) + ") vs CNC fixture NRE (" + fmtCurrency(res.cnc.upfrontCapex, 0) + "); CNC batch setup costs (" + fmtCurrency(res.cnc.annualSetup, 0) + "/yr) accrue during each production year, never prepaid at t=0.",
       "",
       "Note: Numbers above are indicative estimates only, not a formal quote.",
       "Please attach 3D STEP/IGES and 2D PDF drawings with critical tolerances for a formal DFM & cost review.",

@@ -25,9 +25,9 @@ function approxEqual(a, b, tol, label) {
   assert.ok(Math.abs(a - b) <= tol, (label || "value") + ": expected " + b + " (+/-" + tol + "), got " + a);
 }
 
-console.log("Running MIM vs CNC Cost Calculator boundary test suite (Round 2 P0-2)...\n");
+console.log("Running MIM vs CNC Cost Calculator boundary & cross-validation test suite (Round 3)...\n");
 
-test("1. Payback invariance (reported bug): default params across programYears = 1, 3, 5, 10 yield IDENTICAL paybackYears & breakEvenTotalVolume", function () {
+test("1. Payback invariance (preserved from Round 2): default params across programYears = 1, 3, 5, 10 yield IDENTICAL paybackYears & annualSavings", function () {
   var results = [1, 3, 5, 10].map(function (yrs) {
     var out = M.calculateComparison(Object.assign({}, M.DEFAULT_INPUTS, { programYears: yrs }));
     assert.strictEqual(out.ok, true);
@@ -39,7 +39,6 @@ test("1. Payback invariance (reported bug): default params across programYears =
   assert.ok(pb0 > 0.11 && pb0 < 0.12, "Expected payback ~0.1140 yrs, got " + pb0);
   results.forEach(function (r) {
     approxEqual(r.comparison.paybackYears, pb0, 1e-12, "paybackYears for " + r.inputs.programYears + " yrs");
-    assert.strictEqual(r.comparison.breakEvenTotalVolume, be0, "breakEvenTotalVolume must be invariant to programYears");
     approxEqual(r.comparison.annualSavings, ann0, 1e-9, "annualSavings must be invariant to programYears");
   });
 });
@@ -66,7 +65,7 @@ test("3. Default 316L parameters match exact independent formulas for all 6 metr
   approxEqual(r.comparison.annualSavings, 182421.315789, 1e-4, "annualSavings");
   approxEqual(r.comparison.paybackYears, 20800 / 182421.3157894737, 1e-9, "paybackYears");
   assert.strictEqual(r.comparison.paybackWithinProgram, true);
-  assert.strictEqual(r.comparison.breakEvenTotalVolume, 2851);
+  assert.strictEqual(r.comparison.breakEvenTotalVolume, 2293);
 });
 
 test("4. Payback exceeds program life -> paybackWithinProgram=false, paybackStatus=exceeds_program, CNC favored", function () {
@@ -239,6 +238,105 @@ test("18. All required KPI, table, chart, and cash-flow DOM IDs exist in index.h
     assert.ok(html.indexOf('id="' + id + '"') !== -1, "Missing DOM id in index.html: " + id);
   });
   assert.ok(html.indexOf('data-chart-mode="cashflow"') !== -1, "Missing cashflow chart mode button");
+});
+
+
+test("19. Round 3 default 3-yr project break-even volume equals exact 2,293 pcs (not 2,851)", function () {
+  var r = M.calculateComparison(M.DEFAULT_INPUTS).result;
+  assert.strictEqual(r.comparison.breakEvenStatus, "mim_above_breakeven");
+  assert.strictEqual(r.comparison.breakEvenTotalVolume, 2293, "Expected V_BE = 2293, got " + r.comparison.breakEvenTotalVolume);
+  approxEqual(r.comparison.fixedDelta, 16600, 1e-6, "fixedDelta");
+  approxEqual(r.comparison.varDelta, 7.240852631578947, 1e-6, "varDelta");
+});
+
+test("20. Volume-invariance cross-check: varying annualVolume (1k, 5k, 25k, 100k) with fixed programYears=3 & batches=4 yields IDENTICAL V_BE = 2,293", function () {
+  [1000, 5000, 25000, 100000].forEach(function (vol) {
+    var r = M.calculateComparison(Object.assign({}, M.DEFAULT_INPUTS, { annualVolume: vol })).result;
+    assert.strictEqual(r.comparison.breakEvenTotalVolume, 2293, "V_BE must be invariant at annualVolume=" + vol);
+  });
+});
+
+test("21. Total-cost reverse-substitution cross-check: 764 pcs/yr (-$3.9658) vs 765 pcs/yr (+$17.7568) and V_BE-1 vs V_BE", function () {
+  var r764 = M.calculateComparison(Object.assign({}, M.DEFAULT_INPUTS, { annualVolume: 764 })).result;
+  var r765 = M.calculateComparison(Object.assign({}, M.DEFAULT_INPUTS, { annualVolume: 765 })).result;
+  var sav764 = r764.cnc.totalProgramCost - r764.mim.totalProgramCost;
+  var sav765 = r765.cnc.totalProgramCost - r765.mim.totalProgramCost;
+  assert.ok(sav764 < 0, "At 764/yr (2292 total), MIM savings must be negative, got " + sav764);
+  assert.ok(sav765 > 0, "At 765/yr (2295 total), MIM savings must be positive, got " + sav765);
+  approxEqual(sav764, -3.965768, 0.01, "savings at 764/yr");
+  approxEqual(sav765, 17.756789, 0.01, "savings at 765/yr");
+
+  // Direct total-cost substitution at V_BE - 1 (2292) vs V_BE (2293)
+  var d = M.calculateComparison(M.DEFAULT_INPUTS).result;
+  var vbe = d.comparison.breakEvenTotalVolume;
+  var mimBefore = d.mim.fixedTotal + d.mim.variablePerPart * (vbe - 1);
+  var cncBefore = d.cnc.fixedTotal + d.cnc.variablePerPart * (vbe - 1);
+  var mimAt = d.mim.fixedTotal + d.mim.variablePerPart * vbe;
+  var cncAt = d.cnc.fixedTotal + d.cnc.variablePerPart * vbe;
+  assert.ok(mimBefore > cncBefore, "At V_BE - 1, TC_MIM must exceed TC_CNC");
+  assert.ok(mimAt <= cncAt, "At V_BE, TC_MIM must be <= TC_CNC");
+
+  // Chart curve point at V_BE must also satisfy mimTotal <= cncTotal
+  var pt = d.chartSeries.points.find(function (p) { return p.volume === vbe; });
+  assert.ok(pt, "Chart series must include exact V_BE point");
+  assert.ok(pt.mimTotal <= pt.cncTotal && Math.abs(pt.cncTotal - pt.mimTotal) < d.comparison.varDelta, "Chart curves must intersect at V_BE");
+});
+
+test("22. Negative Fixed_Delta edge case: high program setup costs exceed MIM tooling -> mim_always & V_BE = 0", function () {
+  var r = M.calculateComparison(Object.assign({}, M.DEFAULT_INPUTS, {
+    programYears: 10,
+    cncBatchesPerYear: 20,
+    cncSetupCostPerBatch: 350
+  })).result;
+  assert.ok(r.comparison.fixedDelta < 0, "Expected fixedDelta < 0, got " + r.comparison.fixedDelta);
+  assert.strictEqual(r.comparison.breakEvenStatus, "mim_always");
+  assert.strictEqual(r.comparison.breakEvenTotalVolume, 0);
+});
+
+test("23. Zero denominator (Var_Delta === 0) edge cases: cnc_always when Fixed_Delta > 0, mim_always when Fixed_Delta < 0", function () {
+  var base = Object.assign({}, M.DEFAULT_INPUTS, {
+    partWeightG: 10,
+    mimFeedstockPricePerKg: 10,
+    mimConversionCostPerPart: 5,
+    mimYieldPct: 100,
+    mimSecondaryOpsPerPart: 0,
+    cncRawStockPricePerKg: 10,
+    cncBuyToFlyRatio: 1,
+    cncCycleTimeMin: 5,
+    cncMachineRatePerHr: 60,
+    cncSecondaryOpsPerPart: 0,
+    cncSetupCostPerBatch: 0
+  });
+  var rCnc = M.calculateComparison(Object.assign({}, base, { mimToolingCost: 5000, cncNreFixtureCost: 1000 })).result;
+  assert.strictEqual(rCnc.comparison.breakEvenStatus, "cnc_always");
+  assert.strictEqual(rCnc.comparison.breakEvenTotalVolume, null);
+
+  var rMim = M.calculateComparison(Object.assign({}, base, { mimToolingCost: 500, cncNreFixtureCost: 2000 })).result;
+  assert.strictEqual(rMim.comparison.breakEvenStatus, "mim_always");
+  assert.strictEqual(rMim.comparison.breakEvenTotalVolume, 0);
+});
+
+test("24. Reverse crossover (cnc_above_breakeven): MIM has lower fixed total but higher variable cost than CNC", function () {
+  var r = M.calculateComparison(Object.assign({}, M.DEFAULT_INPUTS, {
+    mimToolingCost: 1000,
+    cncNreFixtureCost: 5000,
+    cncSetupCostPerBatch: 0,
+    mimConversionCostPerPart: 12.0,
+    cncCycleTimeMin: 1.0,
+    cncMachineRatePerHr: 60
+  })).result;
+  assert.ok(r.comparison.fixedDelta < 0, "Expected fixedDelta < 0");
+  assert.ok(r.comparison.varDelta < 0, "Expected varDelta < 0");
+  assert.strictEqual(r.comparison.breakEvenStatus, "cnc_above_breakeven");
+  assert.ok(r.comparison.breakEvenTotalVolume > 0);
+  // Reverse-substitute V_BE - 1 (MIM cheaper) vs V_BE (CNC cheaper or equal)
+  var vbe = r.comparison.breakEvenTotalVolume;
+  var mimBefore = r.mim.fixedTotal + r.mim.variablePerPart * (vbe - 1);
+  var cncBefore = r.cnc.fixedTotal + r.cnc.variablePerPart * (vbe - 1);
+  var mimAt = r.mim.fixedTotal + r.mim.variablePerPart * vbe;
+  var cncAt = r.cnc.fixedTotal + r.cnc.variablePerPart * vbe;
+  assert.ok(mimBefore < cncBefore, "Before reverse crossover, MIM must be cheaper");
+  assert.ok(cncAt <= mimAt, "At reverse crossover, CNC must be <= MIM");
 });
 
 console.log("\nSummary: " + passed + " passed, " + failed + " failed (total " + (passed + failed) + ").");

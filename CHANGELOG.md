@@ -2,6 +2,13 @@
 
 All notable changes to `epochsymbol/mim-engineering-resources` are documented in this file.
 
+## [0.2.1] - 2026-12-26
+
+### Fixed
+- **MIM vs. CNC Project Break-Even Volume (`calculators/mim-vs-cnc/calculator.js`):** Fixed lifecycle break-even formula under fixed program life and annual batch count so fixed annual CNC batch setups are no longer amortized into per-unit variable cost. Now computes `V_BE = ceil((MIM_Tooling - CNC_Fixture_NRE - Program_Years * Batches/yr * Setup/batch) / (C_CNC_var - C_MIM_var))`, yielding `2,293 pcs` for default 3-year / 4-batch/yr parameters (invariant to annual demand, verified by total-cost reverse substitution at 764 vs. 765 pcs/yr). Preserved time-based Tooling Payback Period (`0.114022 yrs` invariant across 1/3/5/10 yrs) and Year 0..N cumulative cash flow.
+- **Synchronized Break-Even Artifacts:** Updated cost curve SVG (`diagrams/06-mim-vs-cnc-cost-curve.svg`), interactive chart curves, RFQ export summary, calculator README, and illustrative gear walkthrough (`examples/illustrative-gear-mim-vs-cnc-cost.md`); expanded `test-calculator.js` to 24 boundary and cross-validation tests.
+- **Capability Wording Audit:** Removed all "verified capability baseline" claims across documentation and tools (as no original partner-factory technical datasheet is published in this repository) and replaced them with **Preliminary Engineering Reference Data (Subject to Drawing & Manufacturing Facility Confirmation)**.
+
 ## [0.2.0] - 2026-12-26 (Round 2 Quality Remediation)
 
 ### Fixed (P0 — Engineering Tools Logic)
@@ -24,7 +31,7 @@ All notable changes to `epochsymbol/mim-engineering-resources` are documented in
 
 ### Changed
 - Unified remaining wording in `README.md` and `templates/mim-rfq-checklist.md` to `partner manufacturing facility` / `partner manufacturing facilities`.
-- Clarified EPOCH SYMBOL verified capability baselines vs. general industry reference ranges across all guides and checklists.
+- Clarified Preliminary Engineering Reference Data (subject to drawing and manufacturing facility confirmation) vs. general industry reference ranges across all guides and checklists.
 
 ---
 

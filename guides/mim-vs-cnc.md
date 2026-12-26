@@ -10,7 +10,7 @@ Choosing between **Metal Injection Molding (MIM)** and **CNC machining** is rare
 
 ## 1. Core Process Difference
 
-- **Metal Injection Molding (MIM):** Near-net-shape forming process. Fine metal powder mixed with binder is injected into a dedicated steel mold, debound, and sintered at high temperature into a dense metal part (**EPOCH SYMBOL verified baseline** density `≥ 7.6 g/cm³` for ferrous/stainless MIM alloys in as-sintered condition). Most of the fixed cost sits in the **mold**, paid once; per-part cost is low once running.
+- **Metal Injection Molding (MIM):** Near-net-shape forming process. Fine metal powder mixed with binder is injected into a dedicated steel mold, debound, and sintered at high temperature into a dense metal part (**Preliminary Engineering Reference** density `≥ 7.6 g/cm³` for ferrous/stainless MIM alloys in as-sintered condition). Most of the fixed cost sits in the **mold**, paid once; per-part cost is low once running.
 - **CNC Machining:** Subtractive process. Cutting tools remove material from solid bar stock, plate, or forged blanks. No part-specific mold is needed, so upfront NRE is low (programming + fixtures), but **machine cycle time and material scrap** are paid on every single part.
 
 ---
@@ -24,8 +24,8 @@ Choosing between **Metal Injection Molding (MIM)** and **CNC machining** is rare
 | **Unit cost scaling** | Drops sharply at medium-to-high annual volumes once mold cost is amortized | Relatively flat after initial setup amortization; driven by cycle time |
 | **Material utilization** | High (near-net-shape; minimal material waste) | Lower on complex parts (often 50–80%+ bar stock converted to chips) |
 | **Hard-to-machine alloys** | High advantage for stainless steels (316L, 17-4PH), tool steels, and alloy steels—hardness barely impacts molding cycle | High tool wear and slow cycle times on stainless and alloy steels |
-| **Typical dimensional accuracy** | `~±0.3%` of nominal dimension as-sintered *(EPOCH SYMBOL preliminary baseline, confirmed per drawing)* | Tighter direct tolerances achievable (commonly `±0.01 – ±0.05 mm` depending on setup) |
-| **Typical surface roughness** | `~Ra 1.2 – 1.6 µm` as-sintered *(EPOCH SYMBOL baseline)* | Typically `Ra 0.8 – 1.6 µm` as-machined (finer with grinding/polishing) |
+| **Typical dimensional accuracy** | `~±0.3%` of nominal dimension as-sintered *(preliminary engineering reference, confirmed per drawing)* | Tighter direct tolerances achievable (commonly `±0.01 – ±0.05 mm` depending on setup) |
+| **Typical surface roughness** | `~Ra 1.2 – 1.6 µm` as-sintered *(preliminary engineering reference)* | Typically `Ra 0.8 – 1.6 µm` as-machined (finer with grinding/polishing) |
 | **First-article lead time** | Longer (mold design, fabrication, sampling, and sintering validation) | Fast (days to a couple of weeks depending on queue and complexity) |
 | **Design change flexibility** | Costly after steel is cut (mold modification or new insert required) | Fast and inexpensive (update CAD/CAM program) |
 | **Part consolidation** | High—can merge multi-piece machined/welded assemblies into one molded part | Limited by tool access and internal corner radii |

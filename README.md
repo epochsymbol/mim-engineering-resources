@@ -33,15 +33,15 @@ Maintained by **[EPOCH SYMBOL](https://www.epochsymbol.com/)** (Suzhou Epoch Sym
 
 ---
 
-## Baseline Process Reference (Preliminary Evaluation Only)
+## Preliminary Engineering Reference Data (Subject to Drawing & Manufacturing Facility Confirmation)
 
-The figures below are **EPOCH SYMBOL verified capability baselines** confirmed against partner manufacturing facility inputs for standard ferrous/stainless alloys. All final specifications are confirmed per 2D/3D drawing and material grade during pre-tooling DFM review. For full parameter traceability (including general industry references vs. verified baselines), see [`references/standards-and-sources.md`](./references/standards-and-sources.md).
+The figures below are **Preliminary Engineering Reference Data** *(subject to drawing and manufacturing facility confirmation)* for standard ferrous/stainless alloys. They are general engineering reference ranges—not factory-certified capability guarantees, as no original partner-factory technical datasheet is published in this repository. All final specifications are confirmed per 2D/3D drawing and material grade during pre-tooling DFM review. For full parameter traceability and public standards references, see [`references/standards-and-sources.md`](./references/standards-and-sources.md).
 
 | Parameter | Metal Injection Molding (MIM) | Press-and-Sinter Powder Metallurgy (PM) | Classification & Condition |
 | :--- | :--- | :--- | :--- |
-| **Typical sintered density** | `≥ 7.6 g/cm³` | `6.8 – 7.2 g/cm³` | **EPOCH SYMBOL verified baseline** (standard ferrous/stainless alloys, as-sintered) |
-| **Typical as-sintered surface roughness** | `~Ra 1.2 – 1.6 µm` | `Ra 1.6 – 3.2 µm` | **EPOCH SYMBOL verified baseline** (prior to tumbling, polishing, grinding, or coating) |
-| **Typical as-sintered dimensional accuracy** | `~±0.3%` of nominal dimension | `~±0.3%` of nominal dimension | **EPOCH SYMBOL verified baseline** (subject to drawing; tighter CTQ features via secondary CNC/grinding) |
+| **Typical sintered density** | `≥ 7.6 g/cm³` | `6.8 – 7.2 g/cm³` | **Preliminary Engineering Reference** (standard ferrous/stainless alloys, as-sintered) |
+| **Typical as-sintered surface roughness** | `~Ra 1.2 – 1.6 µm` | `Ra 1.6 – 3.2 µm` | **Preliminary Engineering Reference** (prior to tumbling, polishing, grinding, or coating) |
+| **Typical as-sintered dimensional accuracy** | `~±0.3%` of nominal dimension | `~±0.3%` of nominal dimension | **Preliminary Engineering Reference** (subject to drawing; tighter CTQ features via secondary CNC/grinding) |
 | **Preliminary wall thickness window** | `1.0 – 4.0 mm` | Depends on pressing axis & L/D ratio | **Preliminary design guideline** (subject to alloy and DFM review) |
 
 ---

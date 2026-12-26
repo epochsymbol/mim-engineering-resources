@@ -11,7 +11,7 @@
 A product engineering team is transitioning a compact **316L stainless steel smart-lock latch** (envelope ~28 × 14 × 9 mm, estimated mass ~12 g) from multi-axis CNC machining to **Metal Injection Molding (MIM)** to support growing annual production volume.
 
 - **Target material:** 316L austenitic stainless steel (industry designation reference: [MPIF Standard 35 — 2025](https://www.mimaweb.org/MPIFStandard35.aspx) / [ASTM B883-24](https://store.astm.org/b0883-24.html))
-- **EPOCH SYMBOL verified capability baselines applied:**
+- **Preliminary Engineering Reference Data (subject to drawing and manufacturing facility confirmation) applied:**
   - Typical ferrous/stainless MIM sintered density: `≥ 7.6 g/cm³` (as-sintered)
   - Typical as-sintered surface roughness: `~Ra 1.2 – 1.6 µm`
   - Typical as-sintered dimensional accuracy: `~±0.3%` of nominal dimension *(subject to 2D drawing)*
@@ -41,7 +41,7 @@ When the original CNC drawing is evaluated against the **28-item MIM Design Chec
 | **Sharp 90° shoulder** | Added **R 0.4 mm** internal fillet (general industry rule of thumb `R ≥ 0.25–0.5 mm`) and **0.2 mm** edge break on non-mating outer corners; mating counter-part chamfered for clearance. | Smooth cavity fill, reduced mold wear, and lower green-part cracking risk. |
 | **Witness marks & draft** | Added **1.0° draft** on deep pocket walls and called out a clear **non-functional back face** for ejector pins and a recessed edge gate. | Clean sliding latch face without post-molding hand blending. |
 | **Sintering orientation** | Flattened two co-planar pads on the back face so the part sits stably on a **standard flat ceramic setter plate**. | Eliminates custom ceramic setter fixture NRE and improves flatness stability. |
-| **Tolerance allocation** | Relaxed general non-critical features to **`~±0.3%` as-sintered** (EPOCH SYMBOL baseline) and isolated **1 CTQ pivot bore** (`Ø4.00 +0.015/-0.000 mm`) for **selective secondary reaming** after sintering. | Captures ~95% net-shape MIM savings while holding precision bearing fit on the single CTQ bore. |
+| **Tolerance allocation** | Relaxed general non-critical features to **`~±0.3%` as-sintered** (preliminary engineering reference) and isolated **1 CTQ pivot bore** (`Ø4.00 +0.015/-0.000 mm`) for **selective secondary reaming** after sintering. | Captures ~95% net-shape MIM savings while holding precision bearing fit on the single CTQ bore. |
 
 ---
 

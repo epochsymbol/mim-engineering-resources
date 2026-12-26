@@ -94,9 +94,9 @@ During sintering, the component softens near its melting range and shrinks signi
 
 Specifying unnecessarily tight tolerances on every dimension is one of the fastest ways to inflate MIM tooling and inspection costs.
 
-- **As-sintered dimensional accuracy (EPOCH SYMBOL baseline):** Approximately `±0.3%` of the nominal dimension is a practical starting point for initial evaluation (for example, `±0.06 mm` on a `20 mm` nominal feature). This is a preliminary reference and must be confirmed per drawing and feature type.
+- **As-sintered dimensional accuracy (preliminary engineering reference):** Approximately `±0.3%` of the nominal dimension is a practical starting point for initial evaluation (for example, `±0.06 mm` on a `20 mm` nominal feature). This is a preliminary reference and must be confirmed per drawing and feature type.
 - **Small dimensions:** On very small features (e.g., under ~5–10 mm), absolute tolerance floors apply rather than pure percentage scaling; confirm minimum practical tolerance bands during DFM review.
-- **As-sintered surface roughness (EPOCH SYMBOL verified baseline):** Typically `~Ra 1.2 – 1.6 µm` on as-sintered ferrous/stainless MIM surfaces prior to tumbling, polishing, or coating *(consistent with MIMA's ~32 rms as-sintered class per [MIMA Designing with MIM](https://www.mimaweb.org/DesignCenter/DesigningwithMIM.aspx))*.
+- **As-sintered surface roughness (preliminary engineering reference):** Typically `~Ra 1.2 – 1.6 µm` on as-sintered ferrous/stainless MIM surfaces prior to tumbling, polishing, or coating *(consistent with MIMA's ~32 rms as-sintered class per [MIMA Designing with MIM](https://www.mimaweb.org/DesignCenter/DesigningwithMIM.aspx))*.
 - **When tighter tolerances are required:** Clearly distinguish **critical-to-function (CTQ)** dimensions from general non-critical dimensions on the 2D drawing. Critical bores, mating widths, or flatness callouts can be held tighter via post-sintering **coining/sizing, CNC machining, reaming, or grinding**.
 
 For a deeper look at sintered tolerances, see [Powder Metallurgy Tolerances](https://www.epochsymbol.com/insights/powder-metallurgy-tolerances/).

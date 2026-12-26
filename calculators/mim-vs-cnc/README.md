@@ -11,7 +11,7 @@ Zero-dependency HTML/CSS/JS engineering cost-comparison tool evaluating Metal In
    - `TC_MIM = MIM_Tooling + C_MIM_var × V_total`
    - `TC_CNC = CNC_Fixture_NRE + (CNC_Setup_per_batch × Batches_per_yr × Program_Years) + C_CNC_var × V_total`
 2. **All-In Unit Cost:** `TC_MIM / V_total` vs. `TC_CNC / V_total`
-3. **Full-Lifecycle Break-Even Volume:** `V_BE = ceil((MIM_Tooling − CNC_Fixture_NRE) / (C_CNC_recurring − C_MIM_var))`
+3. **Full-Lifecycle Project Break-Even Total Volume (fixed program life & annual batch count):** `V_BE = ceil((MIM_Tooling − CNC_Fixture_NRE − Program_Years × Batches/yr × Setup/batch) / (C_CNC_var − C_MIM_var))` — uses pure per-unit variable costs and is invariant to annual demand (`2,293 pcs` for default 3-yr / 4-batch/yr parameters).
 4. **Time-Based Tooling Payback Period (Actual Timing):** `Payback_Years = (MIM_Tooling − CNC_Fixture_NRE) / Annual_Savings` (invariant to `Program_Years`)
 5. **Steady-State Annual Operating Savings:** `Annual_Volume × (C_CNC_var − C_MIM_var) + (CNC_Setup_per_batch × Batches_per_yr)`
 6. **Cumulative Net Cash Flow (Year 0 .. Year N):** Year 0 reflects upfront `t=0` capital delta (`CNC_Fixture_NRE − MIM_Tooling`), followed by recurring annual operating savings through Year N.

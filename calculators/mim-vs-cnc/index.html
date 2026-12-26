@@ -6,7 +6,7 @@
   <title>MIM vs CNC Cost Comparison Calculator | EPOCH SYMBOL</title>
   <meta name="description" content="Free interactive Metal Injection Molding (MIM) vs CNC Machining cost &amp; break-even volume calculator for mechanical engineers and OEM sourcing teams. Transparent formulas, editable parameters, no email required." />
   <link rel="canonical" href="https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/" />
-  <link rel="stylesheet" href="styles.css?v=20261226-r3" />
+  <link rel="stylesheet" href="styles.css?v=20261226-r4" />
 </head>
 <body>
   <div class="page-wrap">
@@ -357,14 +357,14 @@
             <code>TC_CNC = F_CNC + (C_CNC_var &times; V_total)</code>
           </div>
           <div class="formula-box">
-            <h4>Break-Even, Payback &amp; Cash Flow (Actual Timing)</h4>
+            <h4>Break-Even Volume vs. Time-Based Payback</h4>
+            <code>Fixed_Delta = MIM_Tooling_$ &minus; CNC_Fixture_NRE_$ &minus; (Program_Years &times; Batches/yr &times; Setup_$/batch)</code>
+            <code>V_BE = ceil(Fixed_Delta / (C_CNC_var &minus; C_MIM_var))</code>
             <code>Net_Upfront_Capex (t=0) = MIM_Tooling_$ &minus; CNC_Fixture_NRE_$</code>
-            <code>C_CNC_recurring = C_CNC_var + (Setup_$/batch &times; Batches/yr) / Annual_Volume</code>
-            <code>V_BE = ceil(Net_Upfront_Capex / (C_CNC_recurring &minus; C_MIM_var))</code>
             <code>Annual_Savings = Annual_Volume &times; (C_CNC_var &minus; C_MIM_var) + (Setup_$/batch &times; Batches/yr)</code>
             <code>Payback_Years = Net_Upfront_Capex / Annual_Savings</code>
             <p style="margin: 6px 0 0; color: #475569; font-size: 0.8rem;">
-              <strong>Batch-Setup Timing Assumption:</strong> Upfront <code>t=0</code> capital includes only MIM mold tooling vs. CNC fixture NRE. Recurring CNC batch setup costs are accrued during each production year and are never prepaid or credited at <code>t=0</code>, so Payback Period is invariant to Program Life.
+              <strong>Model Separation:</strong> Project Break-Even Total Volume (<code>V_BE</code>) solves <code>TC_MIM(V) = TC_CNC(V)</code> under fixed program life and annual batch count using pure per-unit variable costs (invariant to annual demand). Tooling Payback Period and Cash Flow use actual occurrence timing: <code>t=0</code> includes only mold tooling vs. CNC fixture NRE, while CNC batch setups accrue each production year (invariant to program life).
             </p>
           </div>
         </div>
@@ -378,11 +378,11 @@
       </details>
     </section>
 
-    <!-- Bottom Grid: Verified Capability Benchmarks + Non-Intrusive RFQ CTA -->
+    <!-- Bottom Grid: Preliminary Engineering Reference Data + Non-Intrusive RFQ CTA -->
     <section class="bottom-grid">
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">EPOCH SYMBOL MIM Capability Reference</h2>
+          <h2 class="card-title">Preliminary Engineering Reference Data</h2>
         </div>
         <ul class="cap-list">
           <li>
@@ -440,6 +440,6 @@
     </footer>
   </div>
 
-  <script src="calculator.js?v=20261226-r3"></script>
+  <script src="calculator.js?v=20261226-r4"></script>
 </body>
 </html>

@@ -60,17 +60,17 @@ Use this pre-tooling engineering checklist to audit a 3D CAD model and 2D drawin
 ## 6. Tolerances, Secondary Operations & Surface Finish
 
 - [ ] **Critical-to-function (CTQ) dimensions separated:** Truly functional mating dimensions are clearly distinguished from general reference dimensions—avoiding blanket tight tolerances across the entire drawing.
-- [ ] **As-sintered tolerance baseline checked:** General tolerances align with typical as-sintered capability (`~±0.3%` of nominal dimension as EPOCH SYMBOL's preliminary evaluation baseline, confirmed per drawing).
+- [ ] **As-sintered preliminary tolerance range checked:** General tolerances align with typical as-sintered capability (`~±0.3%` of nominal dimension as EPOCH SYMBOL's preliminary evaluation baseline, confirmed per drawing).
 - [ ] **Secondary operations identified:** Features tighter than as-sintered capability (precision bores, critical flatness, tapped threads, sharp slots) are mapped to secondary sizing, CNC machining, reaming, or grinding—with machining stock allowance discussed with the supplier.
 - [ ] **Datums and GD&T realistic:** Datum features are accessible, stable, and measurable on the finished part.
-- [ ] **Surface roughness specified realistically:** General surfaces accept typical as-sintered finish (`~Ra 1.2 – 1.6 µm` baseline for MIM); any smoother cosmetic or sealing zones specify the required post-process (e.g., tumbling, polishing, grinding, plating, PVD, black oxide).
+- [ ] **Surface roughness specified realistically:** General surfaces accept typical as-sintered finish (`~Ra 1.2 – 1.6 µm` preliminary reference for MIM); any smoother cosmetic or sealing zones specify the required post-process (e.g., tumbling, polishing, grinding, plating, PVD, black oxide).
 
 ---
 
 ## 7. Material, Heat Treatment & Quality Scope
 
 - [ ] **Standard MIM alloy selected:** Target alloy corresponds to an established MIM material grade (referenced in [MPIF Standard 35 (2025)](https://www.mimaweb.org/MPIFStandard35.aspx), [ASTM B883-24](https://store.astm.org/b0883-24.html), or [ISO 22068:2012](https://www.iso.org/ics/77.160/x/)) such as 316L, 17-4PH, Fe-2Ni, Fe-8Ni, or 42CrMo4—or target mechanical/corrosion requirements are stated so an equivalent grade can be recommended. *(Mechanical property targets are alloy- and heat-treatment-specific; confirm test certificates per PO.)*
-- [ ] **Density and mechanical expectations aligned:** Typical ferrous/stainless MIM sintered density (`≥ 7.6 g/cm³`, **EPOCH SYMBOL verified baseline** in as-sintered condition) and heat-treatment state (as-sintered vs. H900/quench-and-temper) match functional load requirements.
+- [ ] **Density and mechanical expectations aligned:** Typical ferrous/stainless MIM sintered density (`≥ 7.6 g/cm³`, **Preliminary Engineering Reference** in as-sintered condition) and heat-treatment state (as-sintered vs. H900/quench-and-temper) match functional load requirements.
 - [ ] **Post-processing compatibility checked:** Planned surface treatments (e.g., plating, passivation, PVD, heat treatment) are compatible with the chosen alloy and sintered density.
 - [ ] **Inspection & documentation scope defined:** Required inspection deliverables (such as dimensional reports or First-Article Inspection [FAI] reports, available on request) and sampling quantities are stated up front.
 
