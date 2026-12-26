@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIM Design Checklist | DFM Self-Check &amp; Readiness Scorer | EPOCH SYMBOL</title>
+  <meta name="description" content="Free interactive Metal Injection Molding (MIM) design checklist for OEM and mechanical engineers. Self-check wall thickness, fillets, draft, holes, gate and parting line marks, sintering support, tolerances, and RFQ readiness. No email required." />
+  <link rel="canonical" href="https://www.epochsymbol.com/tools/mim-design-checklist/" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MIM Design Checklist",
+    "url": "https://www.epochsymbol.com/tools/mim-design-checklist/",
+    "applicationCategory": "EngineeringApplication",
+    "operatingSystem": "Any",
+    "description": "Interactive Metal Injection Molding (MIM) design-for-manufacturing self-check and readiness scorer for mechanical engineers and OEM sourcing teams.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": {
+      "@type": "Organization",
+      "name": "EPOCH SYMBOL",
+      "url": "https://www.epochsymbol.com/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="site-header">
+      <div>
+        <div class="brand-eyebrow">
+          <a href="https://www.epochsymbol.com/" target="_blank" rel="noopener noreferrer">EPOCH SYMBOL</a>
+          <span>&bull;</span>
+          <span>Precision Metal Components</span>
+        </div>
+        <h1>MIM Design Checklist</h1>
+        <p class="header-subtitle">
+          Interactive design-for-manufacturing (DFM) self-check for <strong>Metal Injection Molding (MIM)</strong>.
+          Review wall thickness, fillets, draft, holes and undercuts, tooling witness marks, sintering support,
+          tolerances, and RFQ readiness before requesting a tooling quotation.
+        </p>
+      </div>
+      <div class="header-meta">
+        <span class="badge-free">Free Engineering Tool &bull; No Sign-Up Required</span>
+      </div>
+    </header>
+
+    <div class="demo-notice" role="note">
+      <div>
+        <strong>Preliminary engineering self-check &mdash; not a design approval or quotation.</strong>
+        Reference values such as the 1&ndash;4 mm preliminary wall thickness range, as-sintered tolerance of about &plusmn;0.3%,
+        and typical MIM density and surface finish are starting points only and are confirmed per drawing during DFM review.
+      </div>
+    </div>
+
+    <div class="preset-bar" aria-label="Checklist presets">
+      <div class="preset-group">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="btn is-active" data-preset="blank">Reset / Blank</button>
+        <button type="button" class="btn" data-preset="smart-lock-ready">Sample: Smart Lock Latch (Ready)</button>
+        <button type="button" class="btn" data-preset="complex-gear-dfm">Sample: Complex Gear (Needs DFM)</button>
+      </div>
+      <p class="preset-hint">Samples are illustrative demo assessments, not customer cases.</p>
+    </div>
+
+    <main class="tool-grid">
+      <div class="work-col">
+        <section class="card" aria-labelledby="context-title">
+          <div class="card-header">
+            <h2 class="card-title" id="context-title">Part Context <span class="optional-tag">Optional</span></h2>
+          </div>
+          <form id="context-form" novalidate aria-label="Part context">
+            <div class="field-grid">
+              <div class="field">
+                <label for="partName">Part Name / Drawing Ref</label>
+                <input id="partName" name="partName" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Latch, DWG-1042 Rev B" />
+                <span class="field-error" id="err-partName" hidden></span>
+              </div>
+              <div class="field">
+                <label for="material">Target Material</label>
+                <select id="material" name="material">
+                  <option value="">Not specified</option>
+                  <option value="316L">316L Stainless Steel</option>
+                  <option value="17-4PH">17-4PH Stainless Steel</option>
+                  <option value="4605">4605 / Fe-Ni Low-Alloy Steel</option>
+                  <option value="HK30">HK30 Heat-Resistant Stainless Steel</option>
+                  <option value="Custom">Custom / Other (describe in notes)</option>
+                </select>
+                <span class="field-error" id="err-material" hidden></span>
+              </div>
+              <div class="field">
+                <label for="weightG">Est. Weight (g)</label>
+                <input id="weightG" name="weightG" type="number" min="0.01" max="5000" step="0.1" inputmode="decimal" />
+                <span class="field-hint">Advisory appears above 100 g</span>
+                <span class="field-hint advisory-inline" id="weight-advisory" hidden>Above 100 g: confirm MIM suitability in DFM review.</span>
+                <span class="field-error" id="err-weightG" hidden></span>
+              </div>
+              <div class="field">
+                <label for="annualVolume">Est. Annual Volume (pcs)</label>
+                <input id="annualVolume" name="annualVolume" type="number" min="1" max="100000000" step="1" inputmode="numeric" />
+                <span class="field-error" id="err-annualVolume" hidden></span>
+              </div>
+              <div class="field field-full">
+                <label for="maxWallMm">Max Wall Thickness (mm)</label>
+                <input id="maxWallMm" name="maxWallMm" type="number" min="0.05" max="100" step="0.1" inputmode="decimal" />
+                <span class="field-hint">Checked instantly against the 1&ndash;4 mm preliminary design range (pending DFM review).</span>
+                <p class="wall-check wall-none" id="wall-check" role="status">Enter the maximum wall thickness to check it against the 1–4 mm preliminary range.</p>
+                <span class="field-error" id="err-maxWallMm" hidden></span>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <div class="filter-bar" role="toolbar" aria-label="Filter checklist items">
+          <span class="preset-label">Show:</span>
+          <button type="button" class="btn filter-pill is-active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="btn filter-pill" data-filter="risk" aria-pressed="false">High Risk <span class="pill-count" id="filter-count-risk">0</span></button>
+          <button type="button" class="btn filter-pill" data-filter="review" aria-pressed="false">Needs Review <span class="pill-count" id="filter-count-review">0</span></button>
+          <button type="button" class="btn filter-pill" data-filter="unchecked" aria-pressed="false">Unchecked <span class="pill-count" id="filter-count-unchecked">28</span></button>
+        </div>
+        <p class="filter-empty" id="filter-empty" hidden>No checklist items match this filter.</p>
+
+        <div id="checklist-root">
+        <section class="card category-card" data-category="wall" aria-labelledby="cat-title-wall">
+          <div class="card-header">
+            <h2 class="card-title" id="cat-title-wall"><span class="cat-num">1</span>Wall Thickness &amp; Uniformity</h2>
+            <span class="cat-progress" id="cat-progress-wall"></span>
+          </div>
+          <div class="item-list">
+            <article class="check-item" id="item-wall-range" data-item="wall-range" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">1.1</span> Nominal wall thickness within the preliminary range</h3>
+                <p class="item-detail">Walls generally fall within a 1–4 mm preliminary design range. Walls thinner than 1.0 mm or thicker than 4.0 mm are flagged for supplier DFM review.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Nominal wall thickness within the preliminary range">
+                <label class="state-btn state-pass"><input type="radio" name="state-wall-range" value="pass" data-item="wall-range" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-wall-range" value="review" data-item="wall-range" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-wall-range" value="risk" data-item="wall-range" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-wall-range" value="na" data-item="wall-range" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="wall-range" title="Clear status" aria-label="Clear status for Nominal wall thickness within the preliminary range">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-wall-range">Engineer note for Nominal wall thickness within the preliminary range</label>
+                <input type="text" class="note-input" id="note-wall-range" data-note="wall-range" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-wall-cored" data-item="wall-cored" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">1.2</span> Thick sections are cored out</h3>
+                <p class="item-detail">Non-functional heavy masses are hollowed or relieved to reduce debinding defects, internal voids, and uneven shrinkage.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Thick sections are cored out">
+                <label class="state-btn state-pass"><input type="radio" name="state-wall-cored" value="pass" data-item="wall-cored" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-wall-cored" value="review" data-item="wall-cored" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-wall-cored" value="risk" data-item="wall-cored" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-wall-cored" value="na" data-item="wall-cored" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="wall-cored" title="Clear status" aria-label="Clear status for Thick sections are cored out">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-wall-cored">Engineer note for Thick sections are cored out</label>
+                <input type="text" class="note-input" id="note-wall-cored" data-note="wall-cored" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-wall-transitions" data-item="wall-transitions" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">1.3</span> Thick-to-thin transitions are gradual</h3>
+                <p class="item-detail">Abrupt steps between thick and thin sections are replaced with smooth tapers or generous fillets.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Thick-to-thin transitions are gradual">
+                <label class="state-btn state-pass"><input type="radio" name="state-wall-transitions" value="pass" data-item="wall-transitions" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-wall-transitions" value="review" data-item="wall-transitions" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-wall-transitions" value="risk" data-item="wall-transitions" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-wall-transitions" value="na" data-item="wall-transitions" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="wall-transitions" title="Clear status" aria-label="Clear status for Thick-to-thin transitions are gradual">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-wall-transitions">Engineer note for Thick-to-thin transitions are gradual</label>
+                <input type="text" class="note-input" id="note-wall-transitions" data-note="wall-transitions" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-wall-ribs" data-item="wall-ribs" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">1.4</span> Reinforcing ribs are thinner than the adjoining wall</h3>
+                <p class="item-detail">General rule of thumb: ribs about 50–70% of the nominal wall thickness, to limit sink marks and internal voids.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Reinforcing ribs are thinner than the adjoining wall">
+                <label class="state-btn state-pass"><input type="radio" name="state-wall-ribs" value="pass" data-item="wall-ribs" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-wall-ribs" value="review" data-item="wall-ribs" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-wall-ribs" value="risk" data-item="wall-ribs" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-wall-ribs" value="na" data-item="wall-ribs" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="wall-ribs" title="Clear status" aria-label="Clear status for Reinforcing ribs are thinner than the adjoining wall">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-wall-ribs">Engineer note for Reinforcing ribs are thinner than the adjoining wall</label>
+                <input type="text" class="note-input" id="note-wall-ribs" data-note="wall-ribs" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="card category-card" data-category="fillets" aria-labelledby="cat-title-fillets">
+          <div class="card-header">
+            <h2 class="card-title" id="cat-title-fillets"><span class="cat-num">2</span>Fillets, Radii &amp; Sharp Corners</h2>
+            <span class="cat-progress" id="cat-progress-fillets"></span>
+          </div>
+          <div class="item-list">
+            <article class="check-item" id="item-fillet-internal" data-item="fillet-internal" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">2.1</span> Internal corners are filleted</h3>
+                <p class="item-detail">Sharp internal corners at wall, rib, and boss intersections are replaced with radii (R 0.25–0.5 mm as a general starting point, larger where function permits).</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Internal corners are filleted">
+                <label class="state-btn state-pass"><input type="radio" name="state-fillet-internal" value="pass" data-item="fillet-internal" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-fillet-internal" value="review" data-item="fillet-internal" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-fillet-internal" value="risk" data-item="fillet-internal" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-fillet-internal" value="na" data-item="fillet-internal" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="fillet-internal" title="Clear status" aria-label="Clear status for Internal corners are filleted">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-fillet-internal">Engineer note for Internal corners are filleted</label>
+                <input type="text" class="note-input" id="note-fillet-internal" data-note="fillet-internal" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-fillet-external" data-item="fillet-external" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">2.2</span> Non-functional external edges allow a small edge break</h3>
+                <p class="item-detail">A small radius or chamfer (about 0.1–0.3 mm) reduces mold wear and green-part chipping.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Non-functional external edges allow a small edge break">
+                <label class="state-btn state-pass"><input type="radio" name="state-fillet-external" value="pass" data-item="fillet-external" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-fillet-external" value="review" data-item="fillet-external" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-fillet-external" value="risk" data-item="fillet-external" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-fillet-external" value="na" data-item="fillet-external" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="fillet-external" title="Clear status" aria-label="Clear status for Non-functional external edges allow a small edge break">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-fillet-external">Engineer note for Non-functional external edges allow a small edge break</label>
+                <input type="text" class="note-input" id="note-fillet-external" data-note="fillet-external" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-fillet-sharp-noted" data-item="fillet-sharp-noted" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">2.3</span> Functional sharp edges are identified on the drawing</h3>
+                <p class="item-detail">Any edge that must stay sharp for sealing, latching, or mating is clearly called out on the 2D drawing.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Functional sharp edges are identified on the drawing">
+                <label class="state-btn state-pass"><input type="radio" name="state-fillet-sharp-noted" value="pass" data-item="fillet-sharp-noted" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-fillet-sharp-noted" value="review" data-item="fillet-sharp-noted" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-fillet-sharp-noted" value="risk" data-item="fillet-sharp-noted" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-fillet-sharp-noted" value="na" data-item="fillet-sharp-noted" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="fillet-sharp-noted" title="Clear status" aria-label="Clear status for Functional sharp edges are identified on the drawing">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-fillet-sharp-noted">Engineer note for Functional sharp edges are identified on the drawing</label>
+                <input type="text" class="note-input" id="note-fillet-sharp-noted" data-note="fillet-sharp-noted" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="card category-card" data-category="draft" aria-labelledby="cat-title-draft">
+          <div class="card-header">
+            <h2 class="card-title" id="cat-title-draft"><span class="cat-num">3</span>Draft Angles &amp; Mold Ejection</h2>
+            <span class="cat-progress" id="cat-progress-draft"></span>
+          </div>
+          <div class="item-list">
+            <article class="check-item" id="item-draft-direction" data-item="draft-direction" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">3.1</span> Mold-opening direction is defined</h3>
+                <p class="item-detail">The primary pull direction is established and chosen to minimize the number of side-actions (slides).</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Mold-opening direction is defined">
+                <label class="state-btn state-pass"><input type="radio" name="state-draft-direction" value="pass" data-item="draft-direction" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-draft-direction" value="review" data-item="draft-direction" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-draft-direction" value="risk" data-item="draft-direction" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-draft-direction" value="na" data-item="draft-direction" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="draft-direction" title="Clear status" aria-label="Clear status for Mold-opening direction is defined">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-draft-direction">Engineer note for Mold-opening direction is defined</label>
+                <input type="text" class="note-input" id="note-draft-direction" data-note="draft-direction" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-draft-angles" data-item="draft-angles" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">3.2</span> Draft is reviewed on deep or textured features</h3>
+                <p class="item-detail">Deep walls, narrow slots, tall bosses, and textured surfaces have draft evaluated (commonly 0.5°–2° per side as a general reference, confirmed with the toolmaker).</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Draft is reviewed on deep or textured features">
+                <label class="state-btn state-pass"><input type="radio" name="state-draft-angles" value="pass" data-item="draft-angles" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-draft-angles" value="review" data-item="draft-angles" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-draft-angles" value="risk" data-item="draft-angles" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-draft-angles" value="na" data-item="draft-angles" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="draft-angles" title="Clear status" aria-label="Clear status for Draft is reviewed on deep or textured features">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-draft-angles">Engineer note for Draft is reviewed on deep or textured features</label>
+                <input type="text" class="note-input" id="note-draft-angles" data-note="draft-angles" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-draft-ejection" data-item="draft-ejection" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">3.3</span> Ejection surfaces are identified</h3>
+                <p class="item-detail">The green part can be ejected without distorting thin walls or tall features; candidate ejector locations are considered early.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Ejection surfaces are identified">
+                <label class="state-btn state-pass"><input type="radio" name="state-draft-ejection" value="pass" data-item="draft-ejection" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-draft-ejection" value="review" data-item="draft-ejection" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-draft-ejection" value="risk" data-item="draft-ejection" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-draft-ejection" value="na" data-item="draft-ejection" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="draft-ejection" title="Clear status" aria-label="Clear status for Ejection surfaces are identified">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-draft-ejection">Engineer note for Ejection surfaces are identified</label>
+                <input type="text" class="note-input" id="note-draft-ejection" data-note="draft-ejection" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="card category-card" data-category="holes" aria-labelledby="cat-title-holes">
+          <div class="card-header">
+            <h2 class="card-title" id="cat-title-holes"><span class="cat-num">4</span>Holes, Threads &amp; Undercuts</h2>
+            <span class="cat-progress" id="cat-progress-holes"></span>
+          </div>
+          <div class="item-list">
+            <article class="check-item" id="item-holes-orientation" data-item="holes-orientation" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">4.1</span> Holes are aligned with the mold-opening direction</h3>
+                <p class="item-detail">Through-holes and blind holes run parallel to the mold-opening direction wherever possible.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Holes are aligned with the mold-opening direction">
+                <label class="state-btn state-pass"><input type="radio" name="state-holes-orientation" value="pass" data-item="holes-orientation" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-holes-orientation" value="review" data-item="holes-orientation" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-holes-orientation" value="risk" data-item="holes-orientation" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-holes-orientation" value="na" data-item="holes-orientation" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="holes-orientation" title="Clear status" aria-label="Clear status for Holes are aligned with the mold-opening direction">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-holes-orientation">Engineer note for Holes are aligned with the mold-opening direction</label>
+                <input type="text" class="note-input" id="note-holes-orientation" data-note="holes-orientation" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-holes-cross" data-item="holes-cross" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">4.2</span> Cross-holes and side-actions are justified</h3>
+                <p class="item-detail">Each cross-hole or external undercut that needs a side-action slide is confirmed as necessary, or evaluated for post-sintering drilling or machining.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Cross-holes and side-actions are justified">
+                <label class="state-btn state-pass"><input type="radio" name="state-holes-cross" value="pass" data-item="holes-cross" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-holes-cross" value="review" data-item="holes-cross" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-holes-cross" value="risk" data-item="holes-cross" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-holes-cross" value="na" data-item="holes-cross" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="holes-cross" title="Clear status" aria-label="Clear status for Cross-holes and side-actions are justified">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-holes-cross">Engineer note for Cross-holes and side-actions are justified</label>
+                <input type="text" class="note-input" id="note-holes-cross" data-note="holes-cross" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-holes-internal-undercut" data-item="holes-internal-undercut" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">4.3</span> Internal undercuts are eliminated or flagged</h3>
+                <p class="item-detail">Internal undercuts are redesigned out where possible, or explicitly marked for secondary machining.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Internal undercuts are eliminated or flagged">
+                <label class="state-btn state-pass"><input type="radio" name="state-holes-internal-undercut" value="pass" data-item="holes-internal-undercut" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-holes-internal-undercut" value="review" data-item="holes-internal-undercut" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-holes-internal-undercut" value="risk" data-item="holes-internal-undercut" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-holes-internal-undercut" value="na" data-item="holes-internal-undercut" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="holes-internal-undercut" title="Clear status" aria-label="Clear status for Internal undercuts are eliminated or flagged">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-holes-internal-undercut">Engineer note for Internal undercuts are eliminated or flagged</label>
+                <input type="text" class="note-input" id="note-holes-internal-undercut" data-note="holes-internal-undercut" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-holes-threads" data-item="holes-threads" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">4.4</span> Thread strategy is decided</h3>
+                <p class="item-detail">Molded external threads include a small parting-line flat; precision or small internal threads are planned as a molded pilot hole plus post-sintering tapping.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Thread strategy is decided">
+                <label class="state-btn state-pass"><input type="radio" name="state-holes-threads" value="pass" data-item="holes-threads" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-holes-threads" value="review" data-item="holes-threads" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-holes-threads" value="risk" data-item="holes-threads" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-holes-threads" value="na" data-item="holes-threads" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="holes-threads" title="Clear status" aria-label="Clear status for Thread strategy is decided">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-holes-threads">Engineer note for Thread strategy is decided</label>
+                <input type="text" class="note-input" id="note-holes-threads" data-note="holes-threads" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="card category-card" data-category="witness" aria-labelledby="cat-title-witness">
+          <div class="card-header">
+            <h2 class="card-title" id="cat-title-witness"><span class="cat-num">5</span>Gate, Parting Line &amp; Ejector Pin Marks</h2>
+            <span class="cat-progress" id="cat-progress-witness"></span>
+          </div>
+          <div class="item-list">
+            <article class="check-item" id="item-witness-parting" data-item="witness-parting" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">5.1</span> Parting line avoids functional surfaces</h3>
+                <p class="item-detail">The proposed parting line stays clear of precision sealing faces, bearing surfaces, and critical cosmetic surfaces.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Parting line avoids functional surfaces">
+                <label class="state-btn state-pass"><input type="radio" name="state-witness-parting" value="pass" data-item="witness-parting" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-witness-parting" value="review" data-item="witness-parting" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-witness-parting" value="risk" data-item="witness-parting" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-witness-parting" value="na" data-item="witness-parting" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="witness-parting" title="Clear status" aria-label="Clear status for Parting line avoids functional surfaces">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-witness-parting">Engineer note for Parting line avoids functional surfaces</label>
+                <input type="text" class="note-input" id="note-witness-parting" data-note="witness-parting" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-witness-gate" data-item="witness-gate" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">5.2</span> Gate exclusion zones are marked</h3>
+                <p class="item-detail">The drawing indicates surfaces where a gate vestige is not permitted (sliding interfaces, mating datum planes, visible faces), preferably on non-functional surfaces.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Gate exclusion zones are marked">
+                <label class="state-btn state-pass"><input type="radio" name="state-witness-gate" value="pass" data-item="witness-gate" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-witness-gate" value="review" data-item="witness-gate" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-witness-gate" value="risk" data-item="witness-gate" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-witness-gate" value="na" data-item="witness-gate" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="witness-gate" title="Clear status" aria-label="Clear status for Gate exclusion zones are marked">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-witness-gate">Engineer note for Gate exclusion zones are marked</label>
+                <input type="text" class="note-input" id="note-witness-gate" data-note="witness-gate" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-witness-ejector" data-item="witness-ejector" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">5.3</span> Ejector pin mark locations are defined</h3>
+                <p class="item-detail">The drawing specifies where ejector pin marks are acceptable and where they are prohibited.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Ejector pin mark locations are defined">
+                <label class="state-btn state-pass"><input type="radio" name="state-witness-ejector" value="pass" data-item="witness-ejector" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-witness-ejector" value="review" data-item="witness-ejector" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-witness-ejector" value="risk" data-item="witness-ejector" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-witness-ejector" value="na" data-item="witness-ejector" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="witness-ejector" title="Clear status" aria-label="Clear status for Ejector pin mark locations are defined">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-witness-ejector">Engineer note for Ejector pin mark locations are defined</label>
+                <input type="text" class="note-input" id="note-witness-ejector" data-note="witness-ejector" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="card category-card" data-category="sintering" aria-labelledby="cat-title-sintering">
+          <div class="card-header">
+            <h2 class="card-title" id="cat-title-sintering"><span class="cat-num">6</span>Sintering Support &amp; Shrinkage</h2>
+            <span class="cat-progress" id="cat-progress-sintering"></span>
+          </div>
+          <div class="item-list">
+            <article class="check-item" id="item-sinter-flat" data-item="sinter-flat" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">6.1</span> A flat sintering support surface is available</h3>
+                <p class="item-detail">The part has at least one stable, flat reference surface to rest on standard flat setter trays during sintering.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for A flat sintering support surface is available">
+                <label class="state-btn state-pass"><input type="radio" name="state-sinter-flat" value="pass" data-item="sinter-flat" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-sinter-flat" value="review" data-item="sinter-flat" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-sinter-flat" value="risk" data-item="sinter-flat" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-sinter-flat" value="na" data-item="sinter-flat" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="sinter-flat" title="Clear status" aria-label="Clear status for A flat sintering support surface is available">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-sinter-flat">Engineer note for A flat sintering support surface is available</label>
+                <input type="text" class="note-input" id="note-sinter-flat" data-note="sinter-flat" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-sinter-overhangs" data-item="sinter-overhangs" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">6.2</span> Overhangs and cantilevers are reviewed</h3>
+                <p class="item-detail">Unsupported spans, tall thin legs, or asymmetrical arms are minimized or flagged to assess whether custom sintering supports are needed.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Overhangs and cantilevers are reviewed">
+                <label class="state-btn state-pass"><input type="radio" name="state-sinter-overhangs" value="pass" data-item="sinter-overhangs" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-sinter-overhangs" value="review" data-item="sinter-overhangs" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-sinter-overhangs" value="risk" data-item="sinter-overhangs" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-sinter-overhangs" value="na" data-item="sinter-overhangs" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="sinter-overhangs" title="Clear status" aria-label="Clear status for Overhangs and cantilevers are reviewed">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-sinter-overhangs">Engineer note for Overhangs and cantilevers are reviewed</label>
+                <input type="text" class="note-input" id="note-sinter-overhangs" data-note="sinter-overhangs" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-sinter-shrinkage" data-item="sinter-shrinkage" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">6.3</span> Sintering shrinkage is understood as a tooling matter</h3>
+                <p class="item-detail">MIM parts shrink substantially during sintering (about 15–20% linear shrinkage is a general industry reference). Supply the finished-part model; shrinkage compensation is applied in the mold design.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Sintering shrinkage is understood as a tooling matter">
+                <label class="state-btn state-pass"><input type="radio" name="state-sinter-shrinkage" value="pass" data-item="sinter-shrinkage" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-sinter-shrinkage" value="review" data-item="sinter-shrinkage" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-sinter-shrinkage" value="risk" data-item="sinter-shrinkage" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-sinter-shrinkage" value="na" data-item="sinter-shrinkage" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="sinter-shrinkage" title="Clear status" aria-label="Clear status for Sintering shrinkage is understood as a tooling matter">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-sinter-shrinkage">Engineer note for Sintering shrinkage is understood as a tooling matter</label>
+                <input type="text" class="note-input" id="note-sinter-shrinkage" data-note="sinter-shrinkage" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="card category-card" data-category="tolerances" aria-labelledby="cat-title-tolerances">
+          <div class="card-header">
+            <h2 class="card-title" id="cat-title-tolerances"><span class="cat-num">7</span>Tolerances &amp; Secondary Machining</h2>
+            <span class="cat-progress" id="cat-progress-tolerances"></span>
+          </div>
+          <div class="item-list">
+            <article class="check-item" id="item-tol-ctq" data-item="tol-ctq" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">7.1</span> Critical-to-function dimensions are separated</h3>
+                <p class="item-detail">Truly functional mating dimensions are distinguished from general dimensions, avoiding blanket tight tolerances across the whole drawing.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Critical-to-function dimensions are separated">
+                <label class="state-btn state-pass"><input type="radio" name="state-tol-ctq" value="pass" data-item="tol-ctq" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-tol-ctq" value="review" data-item="tol-ctq" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-tol-ctq" value="risk" data-item="tol-ctq" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-tol-ctq" value="na" data-item="tol-ctq" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="tol-ctq" title="Clear status" aria-label="Clear status for Critical-to-function dimensions are separated">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-tol-ctq">Engineer note for Critical-to-function dimensions are separated</label>
+                <input type="text" class="note-input" id="note-tol-ctq" data-note="tol-ctq" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-tol-as-sintered" data-item="tol-as-sintered" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">7.2</span> General tolerances match as-sintered capability</h3>
+                <p class="item-detail">General tolerances align with typical as-sintered capability of about ±0.3% of the dimension, confirmed per drawing.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for General tolerances match as-sintered capability">
+                <label class="state-btn state-pass"><input type="radio" name="state-tol-as-sintered" value="pass" data-item="tol-as-sintered" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-tol-as-sintered" value="review" data-item="tol-as-sintered" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-tol-as-sintered" value="risk" data-item="tol-as-sintered" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-tol-as-sintered" value="na" data-item="tol-as-sintered" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="tol-as-sintered" title="Clear status" aria-label="Clear status for General tolerances match as-sintered capability">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-tol-as-sintered">Engineer note for General tolerances match as-sintered capability</label>
+                <input type="text" class="note-input" id="note-tol-as-sintered" data-note="tol-as-sintered" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-tol-secondary" data-item="tol-secondary" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">7.3</span> Secondary machining and finish stock are identified</h3>
+                <p class="item-detail">Features tighter than as-sintered capability (precision bores, critical flatness, tapped threads) are mapped to sizing, CNC machining, reaming, or grinding, with machining stock allowance discussed.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Secondary machining and finish stock are identified">
+                <label class="state-btn state-pass"><input type="radio" name="state-tol-secondary" value="pass" data-item="tol-secondary" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-tol-secondary" value="review" data-item="tol-secondary" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-tol-secondary" value="risk" data-item="tol-secondary" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-tol-secondary" value="na" data-item="tol-secondary" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="tol-secondary" title="Clear status" aria-label="Clear status for Secondary machining and finish stock are identified">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-tol-secondary">Engineer note for Secondary machining and finish stock are identified</label>
+                <input type="text" class="note-input" id="note-tol-secondary" data-note="tol-secondary" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-tol-datums" data-item="tol-datums" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">7.4</span> Datums and GD&amp;T are realistic</h3>
+                <p class="item-detail">Critical datum features are accessible, stable, and measurable on the finished part.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Datums and GD&amp;T are realistic">
+                <label class="state-btn state-pass"><input type="radio" name="state-tol-datums" value="pass" data-item="tol-datums" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-tol-datums" value="review" data-item="tol-datums" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-tol-datums" value="risk" data-item="tol-datums" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-tol-datums" value="na" data-item="tol-datums" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="tol-datums" title="Clear status" aria-label="Clear status for Datums and GD&amp;T are realistic">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-tol-datums">Engineer note for Datums and GD&amp;T are realistic</label>
+                <input type="text" class="note-input" id="note-tol-datums" data-note="tol-datums" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="card category-card" data-category="material" aria-labelledby="cat-title-material">
+          <div class="card-header">
+            <h2 class="card-title" id="cat-title-material"><span class="cat-num">8</span>Material, Surface Finish &amp; RFQ Readiness</h2>
+            <span class="cat-progress" id="cat-progress-material"></span>
+          </div>
+          <div class="item-list">
+            <article class="check-item" id="item-mat-alloy" data-item="mat-alloy" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">8.1</span> Target material is defined</h3>
+                <p class="item-detail">A target MIM alloy is selected (for example 316L, 17-4PH, 4605 / Fe-Ni, or HK30), or the mechanical and corrosion requirements are stated so a grade can be recommended.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Target material is defined">
+                <label class="state-btn state-pass"><input type="radio" name="state-mat-alloy" value="pass" data-item="mat-alloy" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-mat-alloy" value="review" data-item="mat-alloy" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-mat-alloy" value="risk" data-item="mat-alloy" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-mat-alloy" value="na" data-item="mat-alloy" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="mat-alloy" title="Clear status" aria-label="Clear status for Target material is defined">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-mat-alloy">Engineer note for Target material is defined</label>
+                <input type="text" class="note-input" id="note-mat-alloy" data-note="mat-alloy" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-mat-density" data-item="mat-density" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">8.2</span> Density and surface finish expectations are aligned</h3>
+                <p class="item-detail">Typical MIM sintered density is ≥7.6 g/cm³ and typical as-sintered surface roughness is about Ra1.2–Ra1.6. Any smoother cosmetic or sealing zone specifies its post-process.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Density and surface finish expectations are aligned">
+                <label class="state-btn state-pass"><input type="radio" name="state-mat-density" value="pass" data-item="mat-density" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-mat-density" value="review" data-item="mat-density" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-mat-density" value="risk" data-item="mat-density" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-mat-density" value="na" data-item="mat-density" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="mat-density" title="Clear status" aria-label="Clear status for Density and surface finish expectations are aligned">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-mat-density">Engineer note for Density and surface finish expectations are aligned</label>
+                <input type="text" class="note-input" id="note-mat-density" data-note="mat-density" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-mat-drawings" data-item="mat-drawings" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">8.3</span> 3D STEP model and 2D drawing with GD&amp;T are ready</h3>
+                <p class="item-detail">The RFQ package includes a 3D STEP (or equivalent) model and a 2D drawing with datums, GD&amp;T, material, and critical dimensions.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for 3D STEP model and 2D drawing with GD&amp;T are ready">
+                <label class="state-btn state-pass"><input type="radio" name="state-mat-drawings" value="pass" data-item="mat-drawings" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-mat-drawings" value="review" data-item="mat-drawings" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-mat-drawings" value="risk" data-item="mat-drawings" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-mat-drawings" value="na" data-item="mat-drawings" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="mat-drawings" title="Clear status" aria-label="Clear status for 3D STEP model and 2D drawing with GD&amp;T are ready">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-mat-drawings">Engineer note for 3D STEP model and 2D drawing with GD&amp;T are ready</label>
+                <input type="text" class="note-input" id="note-mat-drawings" data-note="mat-drawings" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+            <article class="check-item" id="item-mat-inspection" data-item="mat-inspection" data-state="unchecked">
+              <div class="item-main">
+                <h3 class="item-title"><span class="item-index">8.4</span> Inspection documentation scope is stated</h3>
+                <p class="item-detail">Required inspection deliverables and sampling are stated up front. First-article inspection reports available on request.</p>
+              </div>
+              <div class="state-group" role="radiogroup" aria-label="Status for Inspection documentation scope is stated">
+                <label class="state-btn state-pass"><input type="radio" name="state-mat-inspection" value="pass" data-item="mat-inspection" /><span>Pass</span></label>
+                <label class="state-btn state-review"><input type="radio" name="state-mat-inspection" value="review" data-item="mat-inspection" /><span>Needs Review</span></label>
+                <label class="state-btn state-risk"><input type="radio" name="state-mat-inspection" value="risk" data-item="mat-inspection" /><span>High Risk</span></label>
+                <label class="state-btn state-na"><input type="radio" name="state-mat-inspection" value="na" data-item="mat-inspection" /><span>N/A</span></label>
+                <button type="button" class="state-clear" data-clear="mat-inspection" title="Clear status" aria-label="Clear status for Inspection documentation scope is stated">Clear</button>
+              </div>
+              <div class="note-row">
+                <label class="sr-only" for="note-mat-inspection">Engineer note for Inspection documentation scope is stated</label>
+                <input type="text" class="note-input" id="note-mat-inspection" data-note="mat-inspection" maxlength="200" placeholder="Optional engineer note (max 200 characters)" />
+              </div>
+            </article>
+          </div>
+        </section>
+        </div>
+      </div>
+
+      <aside class="dash-col" aria-labelledby="dash-title">
+        <div class="card dashboard-card">
+          <div class="card-header">
+            <h2 class="card-title" id="dash-title">DFM Readiness Dashboard</h2>
+            <span class="band-pill band-not-started" id="dash-band">Not started</span>
+          </div>
+
+          <div id="gauge-container" class="gauge-container"></div>
+
+          <div class="progress-block">
+            <div class="progress-labels">
+              <span>Progress</span>
+              <strong id="dash-progress">0 / 28</strong>
+            </div>
+            <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Checklist progress">
+              <div class="progress-bar-fill" id="progress-bar-fill"></div>
+            </div>
+            <div class="progress-pct" id="dash-progress-pct">0%</div>
+          </div>
+
+          <div class="score-line">
+            <span>DFM Readiness Score</span>
+            <strong id="dash-score">&mdash;</strong>
+          </div>
+          <p class="score-note">Pass = 1, Needs Review = 0.5, High Risk = 0. N/A and unchecked items are excluded from the score.</p>
+
+          <div class="count-grid">
+            <div class="count-card count-pass"><span class="count-label">Pass</span><strong id="count-pass">0</strong></div>
+            <div class="count-card count-review"><span class="count-label">Needs Review</span><strong id="count-review">0</strong></div>
+            <div class="count-card count-risk"><span class="count-label">High Risk</span><strong id="count-risk">0</strong></div>
+            <div class="count-card count-na"><span class="count-label">N/A</span><strong id="count-na">0</strong></div>
+            <div class="count-card count-unchecked"><span class="count-label">Unchecked</span><strong id="count-unchecked">28</strong></div>
+          </div>
+
+          <div class="advisories-box" id="advisories" aria-live="polite"></div>
+
+          <div class="table-wrap">
+            <table class="breakdown-table" id="category-breakdown">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">Checked</th>
+                  <th class="num">Pass</th>
+                  <th class="num">Review</th>
+                  <th class="num">Risk</th>
+                  <th class="num">Score</th>
+                </tr>
+              </thead>
+              <tbody id="category-breakdown-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card export-card">
+          <div class="card-header">
+            <h2 class="card-title">Export Your Self-Check</h2>
+          </div>
+          <p class="export-copy">Copy a report for your internal review or RFQ package. Nothing is uploaded and no email is required.</p>
+          <div class="export-actions">
+            <button type="button" class="btn btn-secondary" id="btn-copy-markdown">Copy Markdown DFM Report</button>
+            <button type="button" class="btn btn-secondary" id="btn-copy-text">Copy Plain-Text Summary</button>
+            <button type="button" class="btn btn-secondary" id="btn-print">Print / Save PDF</button>
+          </div>
+          <div id="copy-feedback" class="copy-feedback copy-feedback-light" role="status" aria-live="polite" hidden></div>
+          <div id="export-fallback" class="export-fallback" hidden>
+            <label for="export-fallback-text">Clipboard unavailable. Select and copy the report below.</label>
+            <textarea id="export-fallback-text" rows="8" readonly></textarea>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <section class="details-card card">
+      <details>
+        <summary>How the DFM Readiness Score Is Calculated</summary>
+        <div class="formula-grid">
+          <div class="formula-box">
+            <h4>Score</h4>
+            <code>Score (%) = (Pass &times; 1 + Needs Review &times; 0.5 + High Risk &times; 0) / (Pass + Needs Review + High Risk) &times; 100</code>
+            <p>N/A items are excluded because they do not apply to the part. Unchecked items are excluded from the score and tracked separately as progress, so an unfinished checklist is not treated as a failed design.</p>
+          </div>
+          <div class="formula-box">
+            <h4>Readiness Band</h4>
+            <ul class="limitations-list">
+              <li><strong>Looks ready for DFM review:</strong> score &ge; 85%, no High Risk items, and no Needs Review items.</li>
+              <li><strong>Needs DFM review:</strong> score from 60% to below 85%, or any Needs Review item while no item is High Risk.</li>
+              <li><strong>High-risk items to resolve:</strong> any High Risk item, or score below 60%.</li>
+              <li><strong>Not started:</strong> no applicable item has been assessed yet.</li>
+            </ul>
+          </div>
+          <div class="formula-box">
+            <h4>Assumptions &amp; Limitations</h4>
+            <ul class="limitations-list">
+              <li>The checklist is a preliminary self-assessment. It does not replace a drawing-based DFM review.</li>
+              <li>The 1&ndash;4 mm wall thickness window is a preliminary design range, pending DFM review.</li>
+              <li>As-sintered dimensional tolerance of about &plusmn;0.3% of the dimension is a reference baseline, confirmed per drawing.</li>
+              <li>About 15&ndash;20% linear sintering shrinkage is a general industry reference; compensation is handled in mold design from the finished-part model.</li>
+              <li>Sample presets are illustrative demo assessments, not customer cases or quotations.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">MIM Reference Baselines</h2>
+        </div>
+        <ul class="cap-list">
+          <li><span class="cap-key">Preliminary Wall Thickness</span><span class="cap-val">1&ndash;4 mm (pending DFM review)</span></li>
+          <li><span class="cap-key">Typical Sintered Density</span><span class="cap-val">&ge; 7.6 g/cm&sup3;</span></li>
+          <li><span class="cap-key">Typical As-Sintered Surface Roughness</span><span class="cap-val">about Ra1.2&ndash;Ra1.6</span></li>
+          <li><span class="cap-key">As-Sintered Dimensional Tolerance</span><span class="cap-val">about &plusmn;0.3% (per drawing)</span></li>
+          <li><span class="cap-key">Inspection Documentation</span><span class="cap-val">First-article inspection reports available on request</span></li>
+        </ul>
+      </div>
+
+      <div class="card cta-card">
+        <h3>Ready for a Drawing-Based Review?</h3>
+        <p>
+          Share your 3D STEP model and 2D drawing with GD&amp;T. The engineering and sourcing team can review moldability,
+          tolerances, secondary machining, and quotation inputs. No email gate is required to use this checklist.
+        </p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="https://www.epochsymbol.com/contact/" target="_blank" rel="noopener noreferrer">Request a Drawing-Based DFM Review</a>
+          <a class="btn btn-secondary" href="https://www.epochsymbol.com/insights/mim-design-guide/" target="_blank" rel="noopener noreferrer">MIM Design Guide</a>
+          <a class="btn btn-secondary" href="https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/" target="_blank" rel="noopener noreferrer">MIM vs CNC Cost Calculator</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>&copy; EPOCH SYMBOL &mdash; Suzhou Epoch Symbol Network Technology Co., Ltd. (Suzhou, Jiangsu, China)</div>
+      <div class="footer-links">
+        <a href="https://www.epochsymbol.com/insights/mim-design-guide/" target="_blank" rel="noopener noreferrer">MIM Design Guide</a>
+        <a href="https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/" target="_blank" rel="noopener noreferrer">MIM vs CNC Calculator</a>
+        <a href="https://www.epochsymbol.com/contact/" target="_blank" rel="noopener noreferrer">Contact Engineering</a>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>
+    <p class="demo-notice">Enable JavaScript to score the checklist, filter items, and export a report. The checklist items above remain readable without JavaScript.</p>
+  </noscript>
+
+  <script src="checklist.js"></script>
+</body>
+</html>
