@@ -26,3 +26,11 @@ Upfront `t=0` capital includes **only** MIM mold tooling vs. CNC fixture/CAM NRE
 ```bash
 node calculators/mim-vs-cnc/test-calculator.js
 ```
+
+
+## 2027-01-02 model update
+
+- Program life still accepts 0.5-year steps.
+- Cash flow now includes the final partial year, pro-rated by the remaining fraction. MIM production cost, CNC production cost, and the annual CNC batch-setup cost are each multiplied by that fraction. Mold tooling and CNC fixture/CAM NRE remain one-time costs at t=0.
+- Invalid inputs clear the cached result and block copying the RFQ summary.
+- The copied summary lists all calculator inputs and results. Default parameters remain example data for preliminary evaluation, not a quotation.

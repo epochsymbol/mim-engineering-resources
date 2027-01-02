@@ -6,7 +6,7 @@
   <title>MIM vs CNC Cost Comparison Calculator | EPOCH SYMBOL</title>
   <meta name="description" content="Free interactive Metal Injection Molding (MIM) vs CNC Machining cost &amp; break-even volume calculator for mechanical engineers and OEM sourcing teams. Transparent formulas, editable parameters, no email required." />
   <link rel="canonical" href="https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/" />
-  <link rel="stylesheet" href="styles.css?v=20261226-r4" />
+  <link rel="stylesheet" href="styles.css?v=20270102-r1" />
 </head>
 <body>
   <div class="page-wrap">
@@ -61,13 +61,13 @@
           <div class="field-grid">
             <div class="field">
               <label for="annualVolume">Annual Volume (pcs/yr)</label>
-              <input id="annualVolume" name="annualVolume" type="number" min="1" max="10000000" step="100" required />
+              <input id="annualVolume" name="annualVolume" type="number" min="1" max="10000000" step="1" required />
               <span class="field-error" id="err-annualVolume" hidden></span>
             </div>
             <div class="field">
               <label for="programYears">Program Life (years)</label>
               <input id="programYears" name="programYears" type="number" min="1" max="10" step="0.5" required />
-              <span class="field-hint">Tooling amortization horizon</span>
+              <span class="field-hint">Tooling amortization horizon. Supported precision: 0.5-year steps (for example 1.5 or 2.5).</span>
               <span class="field-error" id="err-programYears" hidden></span>
             </div>
             <div class="field">
@@ -83,6 +83,7 @@
                 <option value="medium" selected>Medium (multi-face / cross-holes)</option>
                 <option value="high">High (3D contours / thin walls / splines)</option>
               </select>
+              <span class="field-hint">Geometry complexity is used for engineering guidance only. Please adjust tooling cost, machining cycle time and other parameters manually to reflect your part's complexity.</span>
             </div>
             <div class="field field-full">
               <label for="materialId">Alloy / Material Family</label>
@@ -192,6 +193,7 @@
       <!-- Right: Results Dashboard -->
       <div class="results-col">
         <div id="validation-banner" class="validation-banner" role="alert" hidden></div>
+        <div id="results-invalid-note" class="validation-banner" role="status" hidden></div>
 
         <div id="results-content" class="results-content">
           <!-- KPI Summary Cards -->
@@ -364,7 +366,7 @@
             <code>Annual_Savings = Annual_Volume &times; (C_CNC_var &minus; C_MIM_var) + (Setup_$/batch &times; Batches/yr)</code>
             <code>Payback_Years = Net_Upfront_Capex / Annual_Savings</code>
             <p style="margin: 6px 0 0; color: #475569; font-size: 0.8rem;">
-              <strong>Model Separation:</strong> Project Break-Even Total Volume (<code>V_BE</code>) solves <code>TC_MIM(V) = TC_CNC(V)</code> under fixed program life and annual batch count using pure per-unit variable costs (invariant to annual demand). Tooling Payback Period and Cash Flow use actual occurrence timing: <code>t=0</code> includes only mold tooling vs. CNC fixture NRE, while CNC batch setups accrue each production year (invariant to program life).
+              <strong>Model Separation:</strong> Project Break-Even Total Volume (<code>V_BE</code>) solves <code>TC_MIM(V) = TC_CNC(V)</code> under fixed program life and annual batch count using pure per-unit variable costs (invariant to annual demand). Tooling Payback Period and Cash Flow use actual occurrence timing: <code>t=0</code> includes only mold tooling vs. CNC fixture NRE, while CNC batch setups accrue each production year (invariant to program life). A final partial year is pro-rated by the remaining fraction of the year: MIM production cost, CNC production cost, and the annual CNC batch-setup cost are each multiplied by that remaining fraction. One-time mold tooling and CNC fixture/CAM NRE are charged only at t=0, once.
             </p>
           </div>
         </div>
@@ -415,7 +417,7 @@
           Our engineering and sourcing team will evaluate moldability, tolerances, secondary machining, and actual tooling/piece pricing.
         </p>
         <div class="cta-actions">
-          <a class="btn btn-primary" href="https://www.epochsymbol.com/contact/" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-primary" id="btn-dfm-review" href="https://www.epochsymbol.com/contact/" target="_blank" rel="noopener noreferrer">
             Request a Drawing-Based DFM &amp; Cost Review
           </a>
           <button type="button" class="btn btn-secondary" id="btn-copy-rfq">
@@ -423,13 +425,17 @@
           </button>
         </div>
         <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite" hidden></div>
+        <div id="manual-copy-box" hidden>
+          <label for="manual-copy-text">Calculation summary</label>
+          <textarea id="manual-copy-text" readonly rows="12" style="width:100%;margin-top:8px;"></textarea>
+        </div>
       </div>
     </section>
 
     <!-- Footer -->
     <footer class="site-footer">
-      <div>
-        &copy; EPOCH SYMBOL &mdash; Suzhou Epoch Symbol Network Technology Co., Ltd. (Suzhou, Jiangsu, China)
+      <div id="copyright-year">
+        &copy; 2026&ndash;2027 EPOCH SYMBOL &mdash; Suzhou Epoch Symbol Network Technology Co., Ltd. (Suzhou, Jiangsu, China)
       </div>
       <div class="footer-links">
         <a href="https://www.epochsymbol.com/insights/mim-vs-cnc-machining/" target="_blank" rel="noopener noreferrer">MIM vs CNC Guide</a>
@@ -440,6 +446,15 @@
     </footer>
   </div>
 
-  <script src="calculator.js?v=20261226-r4"></script>
+  <script src="calculator.js?v=20270102-r1"></script>
+  <script>
+    (function () {
+      var year = new Date().getFullYear();
+      var el = document.getElementById("copyright-year");
+      if (!el) return;
+      var span = year > 2026 ? "2026\u2013" + year : "2026";
+      el.innerHTML = "&copy; " + span + " EPOCH SYMBOL &mdash; Suzhou Epoch Symbol Network Technology Co., Ltd. (Suzhou, Jiangsu, China)";
+    })();
+  </script>
 </body>
 </html>

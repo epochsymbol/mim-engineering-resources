@@ -139,7 +139,7 @@
   // Validation schema: [min, max, integerOnly, label]
   var FIELD_RULES = {
     annualVolume: { min: 1,  max: 10000000, integer: true,  label: "Annual Volume (pcs/yr)" },
-    programYears:             { min: 1,    max: 10,       integer: false, label: "Program Life (years)" },
+    programYears:             { min: 1,    max: 10,       integer: false, step: 0.5, label: "Program Life (years)" },
     partWeightG:              { min: 0.2,  max: 500,      integer: false, label: "Finished Part Weight (g)" },
     mimToolingCost: { min: 0, max: 500000,   integer: false, label: "MIM Mold Tooling Cost ($)" },
     mimFeedstockPricePerKg:   { min: 5,    max: 500,      integer: false, label: "MIM Feedstock Cost ($/kg)" },
@@ -190,6 +190,13 @@
       if (rule.integer && !Number.isInteger(num)) {
         errors[key] = rule.label + " must be a whole number.";
         continue;
+      }
+      if (rule.step) {
+        var steps = num / rule.step;
+        if (Math.abs(steps - Math.round(steps)) > 1e-8) {
+          errors[key] = rule.label + " must use increments of " + rule.step + ".";
+          continue;
+        }
       }
       clean[key] = num;
     }
@@ -349,7 +356,9 @@
       cumulativeCncCost: cumCnc,
       cumulativeNetCashFlow: cumCnc - cumMim
     });
-    for (var yr = 1; yr <= inp.programYears; yr++) {
+    var wholeYears = Math.floor(inp.programYears + 1e-9);
+    var partialYear = inp.programYears - wholeYears;
+    for (var yr = 1; yr <= wholeYears; yr++) {
       cumMim += mimAnnualOperatingCost;
       cumCnc += cncAnnualOperatingCost;
       cashFlowSchedule.push({
@@ -358,6 +367,25 @@
         mimCashOut: mimAnnualOperatingCost,
         cncCashOut: cncAnnualOperatingCost,
         netSavings: annualSavings,
+        cumulativeMimCost: cumMim,
+        cumulativeCncCost: cumCnc,
+        cumulativeNetCashFlow: cumCnc - cumMim
+      });
+    }
+    if (partialYear > 1e-9) {
+      var partialMim = mimAnnualOperatingCost * partialYear;
+      var partialCnc = cncAnnualOperatingCost * partialYear;
+      cumMim += partialMim;
+      cumCnc += partialCnc;
+      var finalYear = inp.programYears;
+      var months = Math.round(partialYear * 12);
+      cashFlowSchedule.push({
+        year: finalYear,
+        label: "Year " + finalYear + " (Final " + months + " Months)",
+        labelZh: "第" + finalYear + "年（最后" + months + "个月）",
+        mimCashOut: partialMim,
+        cncCashOut: partialCnc,
+        netSavings: partialCnc - partialMim,
         cumulativeMimCost: cumMim,
         cumulativeCncCost: cumCnc,
         cumulativeNetCashFlow: cumCnc - cumMim
@@ -573,52 +601,132 @@
       : base + " — exceeds " + programYears + "-yr program";
   }
 
-  function buildRfqSummaryText(res) {
+  function complexityLabel(id, zh) {
+    if (zh) {
+      if (id === "low") return "低（2.5D / 简单特征）";
+      if (id === "high") return "高（3D 轮廓 / 薄壁 / 样条）";
+      return "中（多面 / 交叉孔）";
+    }
+    if (id === "low") return "Low (2.5D / simple features)";
+    if (id === "high") return "High (3D contours / thin walls / splines)";
+    return "Medium (multi-face / cross-holes)";
+  }
+
+  function buildRfqSummaryText(res, locale) {
+    var zh = locale === "zh";
     var inp = res.inputs;
     var mat = MATERIALS[inp.materialId] ? MATERIALS[inp.materialId].name : inp.materialId;
     var comp = res.comparison;
     var beText = "N/A";
     if (comp.breakEvenStatus === "mim_above_breakeven") {
-      beText = fmtInt(comp.breakEvenTotalVolume) + " pcs cumulative (~" + fmtInt(Math.round(comp.breakEvenAnnualVolume)) + " pcs/yr over " + inp.programYears + " yrs)";
+      beText = fmtInt(comp.breakEvenTotalVolume) + (zh ? " 件累计" : " pcs cumulative");
     } else if (comp.breakEvenStatus === "mim_always") {
-      beText = "MIM lower from unit 1";
+      beText = zh ? "从第 1 件起 MIM 更低" : "MIM lower from unit 1";
     } else if (comp.breakEvenStatus === "cnc_always") {
-      beText = "No Break-Even (CNC lower across all volumes)";
+      beText = zh ? "无盈亏平衡（各产量下 CNC 更低）" : "No Break-Even (CNC lower across all volumes)";
     } else if (comp.breakEvenStatus === "cnc_above_breakeven") {
-      beText = fmtInt(comp.breakEvenTotalVolume) + " pcs (CNC lower above break-even)";
+      beText = fmtInt(comp.breakEvenTotalVolume) + (zh ? " 件（高于此产量后 CNC 更低）" : " pcs (CNC lower above break-even)");
     } else if (comp.breakEvenStatus === "tie_always") {
-      beText = "Cost parity across all volumes";
+      beText = zh ? "各产量成本持平" : "Cost parity across all volumes";
     }
 
     var cfLines = res.cashFlowSchedule.map(function (row) {
-      return "  - " + row.label + ": MIM " + fmtCurrency(row.mimCashOut, 0) + " vs CNC " + fmtCurrency(row.cncCashOut, 0) + " | Cumulative Net (MIM vs CNC): " + fmtSignedCurrency(row.cumulativeNetCashFlow, 0);
+      var label = zh && row.labelZh ? row.labelZh : row.label;
+      return "  - " + label + ": MIM " + fmtCurrency(row.mimCashOut, 2) + " vs CNC " + fmtCurrency(row.cncCashOut, 2) +
+        (zh ? " | 累计净节省（MIM 相对 CNC）: " : " | Cumulative Net (MIM vs CNC): ") + fmtSignedCurrency(row.cumulativeNetCashFlow, 2);
     });
 
-    return [
+    var lines = zh ? [
+      "=== MIM 与 CNC 成本估算摘要（指示性演示模型） ===",
+      "来源: EPOCH SYMBOL 在线计算器 (https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/)",
+      "",
+      "1. 零件与项目",
+      "- 年用量: " + fmtInt(inp.annualVolume) + " 件/年",
+      "- 项目周期: " + inp.programYears + " 年",
+      "- 项目总产量: " + fmtInt(res.totalVolume) + " 件",
+      "- 成品零件重量: " + inp.partWeightG + " g",
+      "- 几何复杂度: " + complexityLabel(inp.complexityId, true),
+      "- 合金 / 材料系列: " + mat,
+      "",
+      "2. MIM",
+      "- 模具成本: " + fmtCurrency(inp.mimToolingCost, 2),
+      "- MIM 喂料价格: " + fmtCurrency(inp.mimFeedstockPricePerKg, 2) + "/kg",
+      "- 成形成本: " + fmtCurrency(inp.mimConversionCostPerPart, 2) + "/件",
+      "- 工艺成品率: " + inp.mimYieldPct + "%",
+      "- 二次加工 / 精整成本: " + fmtCurrency(inp.mimSecondaryOpsPerPart, 2) + "/件",
+      "",
+      "3. CNC",
+      "- 夹具与 CAM 一次性费用: " + fmtCurrency(inp.cncNreFixtureCost, 2),
+      "- 棒料 / 坯料价格: " + fmtCurrency(inp.cncRawStockPricePerKg, 2) + "/kg",
+      "- 材料利用率（Buy-to-Fly）: " + inp.cncBuyToFlyRatio,
+      "- CNC 加工周期: " + inp.cncCycleTimeMin + " 分钟/件",
+      "- 车间小时费率: " + fmtCurrency(inp.cncMachineRatePerHr, 2) + "/小时",
+      "- 每批准备成本: " + fmtCurrency(inp.cncSetupCostPerBatch, 2),
+      "- 每年生产批次: " + fmtInt(inp.cncBatchesPerYear),
+      "- 去毛刺 / 精整成本: " + fmtCurrency(inp.cncSecondaryOpsPerPart, 2) + "/件",
+      "",
+      "4. 结果",
+      "- 建议的较低成本工艺: " + comp.recommendedProcess,
+      "- MIM 有效单件成本: " + fmtCurrency(res.mim.unitCost, 2) + "/件",
+      "- CNC 有效单件成本: " + fmtCurrency(res.cnc.unitCost, 2) + "/件",
+      "- MIM 项目总成本: " + fmtCurrency(res.mim.totalProgramCost, 2),
+      "- CNC 项目总成本: " + fmtCurrency(res.cnc.totalProgramCost, 2),
+      "- 总节省: " + fmtCurrency(comp.totalSavings, 2),
+      "- 节省百分比: " + comp.savingsPct.toFixed(1) + "%",
+      "- 盈亏平衡产量: " + beText,
+      "- 模具回收期: " + formatPaybackText(comp, inp.programYears),
+      "- 年度运营节省: " + fmtSignedCurrency(comp.annualSavings, 2) + "/年",
+      "- 累计现金流计划:"
+    ] : [
       "=== MIM vs CNC Cost Estimate Summary (Indicative Demo Model) ===",
       "Source: EPOCH SYMBOL Online Calculator (https://www.epochsymbol.com/tools/mim-vs-cnc-cost-calculator/)",
       "",
-      "1. Part & Program Overview",
-      "- Material: " + mat,
+      "1. Part & Program",
+      "- Annual Volume: " + fmtInt(inp.annualVolume) + " pcs/yr",
+      "- Program Life: " + inp.programYears + " years",
+      "- Total Program Volume: " + fmtInt(res.totalVolume) + " pcs",
       "- Finished Part Weight: " + inp.partWeightG + " g",
-      "- Geometric Complexity: " + inp.complexityId.toUpperCase(),
-      "- Annual Volume: " + fmtInt(inp.annualVolume) + " pcs/yr (" + inp.cncBatchesPerYear + " CNC batches/yr)",
-      "- Program Life: " + inp.programYears + " yrs (Total: " + fmtInt(res.totalVolume) + " pcs)",
+      "- Geometric Complexity: " + complexityLabel(inp.complexityId, false),
+      "- Alloy / Material Family: " + mat,
       "",
-      "2. Six Independent Cost & Financial Metrics (Editable Demo Parameters)",
-      "- [1] Total Program Cost: MIM " + fmtCurrency(res.mim.totalProgramCost, 0) + " vs CNC " + fmtCurrency(res.cnc.totalProgramCost, 0) + " (" + comp.recommendedProcess + " lower by " + fmtCurrency(comp.totalSavings, 0) + " / " + comp.savingsPct.toFixed(1) + "%)",
-      "- [2] All-In Unit Cost: MIM " + fmtCurrency(res.mim.unitCost, 2) + "/pc vs CNC " + fmtCurrency(res.cnc.unitCost, 2) + "/pc",
-      "- [3] Lifecycle Break-Even Volume: " + beText,
-      "- [4] Time-Based Tooling Payback (Actual Timing): " + formatPaybackText(comp, inp.programYears),
-      "- [5] Steady-State Annual Operating Savings (MIM vs CNC): " + fmtSignedCurrency(comp.annualSavings, 0) + "/yr (excludes t=0 tooling/NRE)",
-      "- [6] Cumulative Net Cash Flow (MIM vs CNC):"
-    ].concat(cfLines).concat([
+      "2. MIM",
+      "- Mold Tooling Cost: " + fmtCurrency(inp.mimToolingCost, 2),
+      "- MIM Feedstock Price: " + fmtCurrency(inp.mimFeedstockPricePerKg, 2) + "/kg",
+      "- Conversion Cost: " + fmtCurrency(inp.mimConversionCostPerPart, 2) + "/pc",
+      "- Process Yield: " + inp.mimYieldPct + "%",
+      "- Secondary Operations / Finishing Cost: " + fmtCurrency(inp.mimSecondaryOpsPerPart, 2) + "/pc",
       "",
-      "Break-Even Formula (fixed program life & annual batch count): V_BE = ceil((MIM_Tooling - CNC_Fixture_NRE - Program_Setups) / (C_CNC_var - C_MIM_var)), independent of annual demand.",
-      "Payback & Cash-Flow Timing: Upfront t=0 capital includes only MIM mold tooling (" + fmtCurrency(res.mim.upfrontCapex, 0) + ") vs CNC fixture NRE (" + fmtCurrency(res.cnc.upfrontCapex, 0) + "); CNC batch setup costs (" + fmtCurrency(res.cnc.annualSetup, 0) + "/yr) accrue during each production year, never prepaid at t=0.",
+      "3. CNC",
+      "- Fixture & CAM NRE: " + fmtCurrency(inp.cncNreFixtureCost, 2),
+      "- Raw Stock Price: " + fmtCurrency(inp.cncRawStockPricePerKg, 2) + "/kg",
+      "- Buy-to-Fly Ratio: " + inp.cncBuyToFlyRatio,
+      "- CNC Cycle Time: " + inp.cncCycleTimeMin + " min/pc",
+      "- Shop Hourly Rate: " + fmtCurrency(inp.cncMachineRatePerHr, 2) + "/hr",
+      "- Setup Cost per Batch: " + fmtCurrency(inp.cncSetupCostPerBatch, 2),
+      "- Production Batches per Year: " + fmtInt(inp.cncBatchesPerYear),
+      "- Deburring / Finishing Cost: " + fmtCurrency(inp.cncSecondaryOpsPerPart, 2) + "/pc",
       "",
-      "Note: Numbers above are indicative estimates only, not a formal quote.",
-      "Please attach 3D STEP/IGES and 2D PDF drawings with critical tolerances for a formal DFM & cost review.",
+      "4. Results",
+      "- Recommended Lower-Cost Process: " + comp.recommendedProcess,
+      "- MIM Effective Unit Cost: " + fmtCurrency(res.mim.unitCost, 2) + "/pc",
+      "- CNC Effective Unit Cost: " + fmtCurrency(res.cnc.unitCost, 2) + "/pc",
+      "- MIM Total Program Cost: " + fmtCurrency(res.mim.totalProgramCost, 2),
+      "- CNC Total Program Cost: " + fmtCurrency(res.cnc.totalProgramCost, 2),
+      "- Total Savings: " + fmtCurrency(comp.totalSavings, 2),
+      "- Savings Percentage: " + comp.savingsPct.toFixed(1) + "%",
+      "- Break-Even Volume: " + beText,
+      "- Tooling Payback Period: " + formatPaybackText(comp, inp.programYears),
+      "- Annual Operating Savings: " + fmtSignedCurrency(comp.annualSavings, 2) + "/yr",
+      "- Cumulative Cash Flow Schedule:"
+    ];
+
+    return lines.concat(cfLines).concat(zh ? [
+      "",
+      "说明: 默认参数为示例数据；结果仅供初步工程评估，不是正式报价。",
+      "联系: info@epochsymbol.com | https://www.epochsymbol.com/zh/contact/"
+    ] : [
+      "",
+      "Notes: Default parameters are example data. Results are for preliminary engineering evaluation only and are not a formal quotation.",
       "Contact: info@epochsymbol.com | https://www.epochsymbol.com/contact/"
     ]).join("\n");
   }
@@ -818,6 +926,8 @@
 
     var chartMode = "unit";
     var lastResult = null;
+    var copyBtn = document.getElementById("btn-copy-rfq");
+    var copyFeedback = document.getElementById("copy-feedback");
     var numericKeys = Object.keys(FIELD_RULES);
 
     function setFormValues(vals) {
@@ -874,13 +984,31 @@
       var errorBanner = document.getElementById("validation-banner");
       var resultsPanel = document.getElementById("results-content");
       if (!out.ok) {
+        lastResult = null;
+        if (copyBtn) copyBtn.disabled = true;
+        if (copyFeedback) {
+          copyFeedback.hidden = true;
+          copyFeedback.textContent = "";
+        }
         if (errorBanner) {
-          errorBanner.textContent = "Please correct the highlighted input field(s) to update the cost comparison.";
+          errorBanner.textContent = "Please correct the highlighted fields before copying your calculation summary.";
           errorBanner.hidden = false;
         }
         if (resultsPanel) resultsPanel.classList.add("is-stale");
+        var invalidNote = document.getElementById("results-invalid-note");
+        if (invalidNote) {
+          invalidNote.hidden = false;
+          invalidNote.textContent = "Please correct the highlighted fields before copying your calculation summary.";
+        }
+        var staleChart = document.getElementById("chart-container");
+        if (staleChart) staleChart.innerHTML = "";
+        var staleFlow = document.getElementById("cashflow-table-body");
+        if (staleFlow) staleFlow.innerHTML = "";
         return;
       }
+      if (copyBtn) copyBtn.disabled = false;
+      var validNote = document.getElementById("results-invalid-note");
+      if (validNote) validNote.hidden = true;
 
       if (errorBanner) errorBanner.hidden = true;
       if (resultsPanel) resultsPanel.classList.remove("is-stale");
@@ -1076,36 +1204,118 @@
     }
 
     // Copy RFQ Summary button
-    var copyBtn = document.getElementById("btn-copy-rfq");
-    var copyFeedback = document.getElementById("copy-feedback");
+    var copyInFlight = false;
+
+    function showManualCopy(summary) {
+      var box = document.getElementById("manual-copy-box");
+      var area = document.getElementById("manual-copy-text");
+      if (copyFeedback) {
+        copyFeedback.textContent = "Unable to copy automatically. Please select and copy the summary manually.";
+        copyFeedback.hidden = false;
+      }
+      if (box && area) {
+        area.value = summary;
+        box.hidden = false;
+        area.focus();
+        area.select();
+      }
+    }
+
+    function showCopySuccess() {
+      var box = document.getElementById("manual-copy-box");
+      if (box) box.hidden = true;
+      if (copyFeedback) {
+        copyFeedback.textContent = "Summary copied to clipboard — ready to paste into your RFQ email.";
+        copyFeedback.hidden = false;
+      }
+    }
+
+    function fallbackCopy(summary) {
+      var ta = document.createElement("textarea");
+      ta.value = summary;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy") === true; } catch (_) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
-        if (!lastResult) return;
-        var summary = buildRfqSummaryText(lastResult);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(summary).then(function () {
-            if (copyFeedback) {
-              copyFeedback.textContent = "Summary copied to clipboard — ready to paste into your RFQ email.";
-              copyFeedback.hidden = false;
-              setTimeout(function () { copyFeedback.hidden = true; }, 4000);
-            }
-          });
-        } else {
-          // Fallback textarea copy
-          var ta = document.createElement("textarea");
-          ta.value = summary;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); } catch (_) {}
-          document.body.removeChild(ta);
+        if (copyInFlight) return;
+        var fresh = calculateComparison(readFormValues());
+        if (!fresh.ok || !lastResult) {
+          lastResult = null;
+          copyBtn.disabled = true;
           if (copyFeedback) {
-            copyFeedback.textContent = "Summary copied to clipboard.";
+            copyFeedback.textContent = "Please correct the highlighted fields before copying your calculation summary.";
             copyFeedback.hidden = false;
-            setTimeout(function () { copyFeedback.hidden = true; }, 4000);
           }
+          return;
         }
+        var snapshot = buildRfqSummaryText(fresh.result);
+        copyInFlight = true;
+        var finish = function () { copyInFlight = false; };
+        var stillValid = function () { return calculateComparison(readFormValues()).ok; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(snapshot).then(function () {
+            if (!stillValid()) {
+              if (copyFeedback) {
+                copyFeedback.textContent = "Please correct the highlighted fields before copying your calculation summary.";
+                copyFeedback.hidden = false;
+              }
+              finish();
+              return;
+            }
+            showCopySuccess();
+            finish();
+          }).catch(function () {
+            if (fallbackCopy(snapshot) && stillValid()) showCopySuccess();
+            else showManualCopy(snapshot);
+            finish();
+          });
+        } else if (fallbackCopy(snapshot) && stillValid()) {
+          showCopySuccess();
+          finish();
+        } else {
+          showManualCopy(snapshot);
+          finish();
+        }
+      });
+    }
+
+    var handoff = document.getElementById("btn-dfm-review");
+    if (handoff) {
+      handoff.addEventListener("click", function (event) {
+        var fresh = calculateComparison(readFormValues());
+        if (!fresh.ok) {
+          event.preventDefault();
+          lastResult = null;
+          if (copyFeedback) {
+            copyFeedback.textContent = "Please correct the highlighted fields before copying your calculation summary.";
+            copyFeedback.hidden = false;
+          }
+          return;
+        }
+        try {
+          var token = String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+          var payload = {
+            token: token,
+            createdAt: Date.now(),
+            expiresAt: Date.now() + 30 * 60 * 1000,
+            material: MATERIALS[fresh.result.inputs.materialId] ? MATERIALS[fresh.result.inputs.materialId].name : fresh.result.inputs.materialId,
+            annualVolume: String(fresh.result.inputs.annualVolume),
+            partWeightG: String(fresh.result.inputs.partWeightG),
+            programYears: String(fresh.result.inputs.programYears),
+            complexity: fresh.result.inputs.complexityId,
+            summary: buildRfqSummaryText(fresh.result)
+          };
+          localStorage.setItem("epochCalcHandoff", JSON.stringify(payload));
+        } catch (_) {}
       });
     }
 

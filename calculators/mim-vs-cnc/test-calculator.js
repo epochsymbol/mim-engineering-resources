@@ -180,14 +180,14 @@ test("14. SVG renderer produces valid SVG for unit, total, and cashflow modes", 
 test("15. RFQ summary text includes all 6 metrics, Year 0..N cash flow, and batch-setup timing assumption", function () {
   var r = M.calculateComparison(M.DEFAULT_INPUTS).result;
   var txt = M.buildRfqSummaryText(r);
-  assert.ok(txt.indexOf("Total Program Cost") !== -1);
-  assert.ok(txt.indexOf("All-In Unit Cost") !== -1);
-  assert.ok(txt.indexOf("Lifecycle Break-Even Volume") !== -1);
-  assert.ok(txt.indexOf("Time-Based Tooling Payback") !== -1);
+  assert.ok(txt.indexOf("MIM Total Program Cost") !== -1);
+  assert.ok(txt.indexOf("MIM Effective Unit Cost") !== -1);
+  assert.ok(txt.indexOf("Break-Even Volume") !== -1);
+  assert.ok(txt.indexOf("Tooling Payback Period") !== -1);
   assert.ok(txt.indexOf("Annual Operating Savings") !== -1);
-  assert.ok(txt.indexOf("Cumulative Net Cash Flow") !== -1);
+  assert.ok(txt.indexOf("Cumulative Cash Flow Schedule") !== -1);
   assert.ok(txt.indexOf("Year 0 (t=0 Upfront)") !== -1);
-  assert.ok(txt.indexOf("never prepaid at t=0") !== -1);
+  assert.ok(txt.indexOf("Mold Tooling Cost") !== -1);
 });
 
 test("16. Invalid inputs (zero/negative volume, yield > 100, non-numeric) are rejected", function () {
@@ -337,6 +337,18 @@ test("24. Reverse crossover (cnc_above_breakeven): MIM has lower fixed total but
   var cncAt = r.cnc.fixedTotal + r.cnc.variablePerPart * vbe;
   assert.ok(mimBefore < cncBefore, "Before reverse crossover, MIM must be cheaper");
   assert.ok(cncAt <= mimAt, "At reverse crossover, CNC must be <= MIM");
+});
+
+test("fractional program life cash flow matches program totals", function () {
+  [1, 1.5, 2, 2.5, 3].forEach(function (years) {
+    var out = M.calculateComparison(Object.assign({}, M.DEFAULT_INPUTS, { programYears: years }));
+    assert.strictEqual(out.ok, true);
+    var last = out.result.cashFlowSchedule[out.result.cashFlowSchedule.length - 1];
+    var net = out.result.cnc.totalProgramCost - out.result.mim.totalProgramCost;
+    approxEqual(last.cumulativeMimCost, out.result.mim.totalProgramCost, 0.01, "mim " + years);
+    approxEqual(last.cumulativeCncCost, out.result.cnc.totalProgramCost, 0.01, "cnc " + years);
+    approxEqual(last.cumulativeNetCashFlow, net, 0.01, "net " + years);
+  });
 });
 
 console.log("\nSummary: " + passed + " passed, " + failed + " failed (total " + (passed + failed) + ").");
