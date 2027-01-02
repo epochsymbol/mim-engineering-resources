@@ -926,9 +926,26 @@
 
     var chartMode = "unit";
     var lastResult = null;
+    var inputVersion = 0;
     var copyBtn = document.getElementById("btn-copy-rfq");
     var copyFeedback = document.getElementById("copy-feedback");
     var numericKeys = Object.keys(FIELD_RULES);
+
+    function clearCopyUi() {
+      var box = document.getElementById("manual-copy-box");
+      var area = document.getElementById("manual-copy-text");
+      if (box) box.hidden = true;
+      if (area) area.value = "";
+      if (copyFeedback) {
+        copyFeedback.hidden = true;
+        copyFeedback.textContent = "";
+      }
+    }
+
+    function noteInputChange() {
+      inputVersion += 1;
+      clearCopyUi();
+    }
 
     function setFormValues(vals) {
       for (var i = 0; i < numericKeys.length; i++) {
@@ -977,6 +994,7 @@
     }
 
     function updateResults() {
+      noteInputChange();
       var raw = readFormValues();
       var out = calculateComparison(raw);
       showFieldErrors(out.errors);
@@ -1258,27 +1276,34 @@
           return;
         }
         var snapshot = buildRfqSummaryText(fresh.result);
+        var versionAtClick = inputVersion;
         copyInFlight = true;
         var finish = function () { copyInFlight = false; };
-        var stillValid = function () { return calculateComparison(readFormValues()).ok; };
+        var unchanged = function () {
+          return inputVersion === versionAtClick && calculateComparison(readFormValues()).ok;
+        };
+        var staleCopy = function () {
+          clearCopyUi();
+          if (copyFeedback) {
+            copyFeedback.textContent = "Inputs changed during copy. Please copy again.";
+            copyFeedback.hidden = false;
+          }
+        };
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(snapshot).then(function () {
-            if (!stillValid()) {
-              if (copyFeedback) {
-                copyFeedback.textContent = "Please correct the highlighted fields before copying your calculation summary.";
-                copyFeedback.hidden = false;
-              }
-              finish();
-              return;
-            }
-            showCopySuccess();
+            if (!unchanged()) staleCopy();
+            else showCopySuccess();
             finish();
           }).catch(function () {
-            if (fallbackCopy(snapshot) && stillValid()) showCopySuccess();
+            if (!unchanged()) staleCopy();
+            else if (fallbackCopy(snapshot)) showCopySuccess();
             else showManualCopy(snapshot);
             finish();
           });
-        } else if (fallbackCopy(snapshot) && stillValid()) {
+        } else if (!unchanged()) {
+          staleCopy();
+          finish();
+        } else if (fallbackCopy(snapshot)) {
           showCopySuccess();
           finish();
         } else {
@@ -1302,9 +1327,20 @@
           return;
         }
         try {
-          var token = String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+          localStorage.removeItem("epochCalcHandoff");
+          for (var i = localStorage.length - 1; i >= 0; i--) {
+            var existingKey = localStorage.key(i);
+            if (!existingKey || existingKey.indexOf("epochCalcHandoff:") !== 0) continue;
+            try {
+              var existing = JSON.parse(localStorage.getItem(existingKey) || "null");
+              if (!existing || !existing.expiresAt || existing.expiresAt < Date.now()) localStorage.removeItem(existingKey);
+            } catch (_) {
+              localStorage.removeItem(existingKey);
+            }
+          }
+          var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2);
           var payload = {
-            token: token,
+            id: id,
             createdAt: Date.now(),
             expiresAt: Date.now() + 30 * 60 * 1000,
             material: MATERIALS[fresh.result.inputs.materialId] ? MATERIALS[fresh.result.inputs.materialId].name : fresh.result.inputs.materialId,
@@ -1314,8 +1350,12 @@
             complexity: fresh.result.inputs.complexityId,
             summary: buildRfqSummaryText(fresh.result)
           };
-          localStorage.setItem("epochCalcHandoff", JSON.stringify(payload));
-        } catch (_) {}
+          localStorage.setItem("epochCalcHandoff:" + id, JSON.stringify(payload));
+          var contactUrl = (handoff.getAttribute("href") || "/contact/").split("?")[0];
+          handoff.setAttribute("href", contactUrl + "?calc=" + encodeURIComponent(id));
+        } catch (_) {
+          showManualCopy(buildRfqSummaryText(fresh.result));
+        }
       });
     }
 
